@@ -792,7 +792,12 @@
     view.y = r.y + r.h/2 - v * view.s;
   }
   function minScale(){ if (!curMap) return 0.02; var r = rect(); return Math.min(r.w / curMap.width, r.h / curMap.height) * 0.94; }
-  function maxScale(){ return curMap ? Math.max(minScale() * 1.2, 8.0) : 2; }
+  function maxScale(){
+    if (!curMap) return 2;
+    // 源图精度决定放大上限：2048 的图放到 8 倍全是糊的，按分辨率给上限
+    var cap = Math.min(8.0, Math.max(3.6, 8.0 * Math.sqrt(curMap.width / 8192)));
+    return Math.max(minScale() * 1.2, cap);
+  }
 
   /* ---------- 瓦片 ---------- */
   function tileZoom(){
@@ -1427,7 +1432,11 @@
   stage.addEventListener('wheel', function(e){ e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.14 : 0.88); }, { passive: false });
 
   function zoomAt(cx, cy, f){
-    var s0 = view.s, s1 = Math.max(minScale(), Math.min(maxScale(), s0 * f));
+    var s0 = view.s, mx = maxScale(), s1 = Math.max(minScale(), Math.min(mx, s0 * f));
+    if (f > 1 && s1 >= mx - 1e-9 && now() - (zoomAt._cap || 0) > 6000) {
+      zoomAt._cap = now();
+      toast('本图源图 ' + curMap.width + 'px，已到清晰上限，再放就糊了');
+    }
     view.x = cx - (cx - view.x) * (s1 / s0);
     view.y = cy - (cy - view.y) * (s1 / s0);
     view.s = s1;
