@@ -175,7 +175,7 @@
 
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="mqtt.min.js"></script>
 <script>
 (function(){
   'use strict';
@@ -513,7 +513,15 @@
     if (!c) return;
     if (client) { try { client.end(true); } catch(e) {} client = null; }
     code = c; $('err').textContent = ''; setConn('wait', '连接中'); $('go').disabled = true;
-    if (typeof mqtt === 'undefined') { $('err').textContent = '组件未加载'; $('go').disabled = false; return; }
+    if (typeof mqtt === 'undefined') {
+      $('err').textContent = '组件未加载，正在重试';
+      $('go').disabled = false;
+      var sc = document.createElement('script');
+      sc.src = 'mqtt.min.js?v=' + Date.now();
+      sc.onload = function(){ $('err').textContent = ''; };
+      document.head.appendChild(sc);
+      return;
+    }
     client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
       clientId: 'vp_' + Math.random().toString(36).slice(2, 10),
       clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 25
