@@ -625,12 +625,16 @@
   }
   function buildChips(){
     var box = $('mpGrid'); box.innerHTML = '';
+    var nameCount = {};
+    catalog.maps.forEach(function(m){ nameCount[m.name] = (nameCount[m.name] || 0) + 1; });
     catalog.maps.forEach(function(m){
       var b = document.createElement('button');
       b.className = 'mpItem' + (m.hasTiles ? '' : ' na'); b._id = m.id;
       var thumb = m.thumbUrl || m.previewUrl;
       if (thumb) b.style.backgroundImage = 'url(' + thumb + ')';
-      b.innerHTML = '<span class="cap">' + String(m.name).replace(/[<&>"]/g, '') + '</span>';
+      var cap = String(m.name).replace(/[<&>"]/g, '');
+      if (nameCount[m.name] > 1) cap += ' · ' + m.id;
+      b.innerHTML = '<span class="cap">' + cap + '</span>';
       b.addEventListener('click', function(){
         if (!m.hasTiles) { toast('这张图只有预览，没有坐标精图'); return; }
         manualMap = true; chooseMap(m.name, false);
