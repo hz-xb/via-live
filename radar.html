@@ -467,6 +467,13 @@
              y: o.from.y + (o.to.y - o.from.y) * k };
   }
 
+  // V552：点大小跟着缩放走 —— 全图时小一点，放大时大一点（约等于让点占固定「米数」）
+  function pR(){
+    if (!curMap) return 8;
+    var m = curMap.matrix;
+    var ppm = Math.hypot(m[0], m[1]) * view.s;      // 屏幕像素 / 米
+    return Math.max(6, Math.min(12.5, ppm * 9.0));
+    }
   function drawCone(x, y, r, deg, col){
     if (deg == null) return;
     var a = (deg - 90) * Math.PI / 180;
@@ -513,14 +520,18 @@
     ctx.closePath();
   }
   function drawTag(p, x, y, r){
+    if (r < 7.0) return;        // 全图视角人挤成一团，标签直接不画
     var lines = [];
-    if (SHOW.name && p.name) lines.push({ t: p.name, c: '#FFFFFF', f: '600 11px -apple-system,PingFang SC,sans-serif' });
-    if (SHOW.hp) lines.push({ t: '血量：' + Math.max(0, Math.round(p.hp == null ? 100 : p.hp)), c: (p.hp != null && p.hp < 35) ? '#FF8080' : '#E7EEF9', f: '500 10.5px -apple-system,PingFang SC,sans-serif' });
+    var nf = Math.max(8.5, Math.min(12.5, r * 1.02));
+    var nfs = nf.toFixed(1);
+    if (SHOW.name && p.name) lines.push({ t: p.name, c: '#FFFFFF', f: '600 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
+    if (SHOW.hp) lines.push({ t: '血量：' + Math.max(0, Math.round(p.hp == null ? 100 : p.hp)), c: (p.hp != null && p.hp < 35) ? '#FF8080' : '#E7EEF9', f: '500 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
     var gn = gunName(p.wid);
-    if (SHOW.gun && gn) lines.push({ t: gn, c: '#DCE6F6', f: '500 10.5px -apple-system,PingFang SC,sans-serif' });
-    if (SHOW.ammo && p.max) lines.push({ t: p.cur + '/' + p.max, c: '#BFCBE0', f: '600 10.5px ui-monospace,Menlo,monospace' });
+    if (SHOW.gun && gn) lines.push({ t: gn, c: '#DCE6F6', f: '500 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
+    if (SHOW.ammo && p.max) lines.push({ t: p.cur + '/' + p.max, c: '#BFCBE0', f: '600 ' + nfs + 'px ui-monospace,Menlo,monospace' });
     if (!lines.length) return;
-    var y0 = y + r + 14, lh = 12.6, maxW = 128;
+    var lh = Math.max(10.5, Math.min(14, r * 1.22));
+    var y0 = y + r + lh + 2, maxW = Math.max(108, Math.min(150, r * 12.5));
     ctx.textAlign = 'center';
     var maxTextW = 0;
     for (var j = 0; j < lines.length; j++) { ctx.font = lines[j].f; maxTextW = Math.max(maxTextW, ctx.measureText(lines[j].t).width); }
@@ -563,17 +574,18 @@
       var p = renderPos(m);
       var sx = view.x + p.x * view.s, sy = view.y + p.y * view.s;
       if (sx < -20 || sy < -20 || sx > innerWidth + 20 || sy > innerHeight + 20) return;
+      var dr = Math.max(8, Math.min(14, pR() * 1.05));
       if (m.kind === 1) {
-        drawDiamond(sx, sy, 11, 'rgba(246,249,255,.95)', null, m.dist, false);
+        drawDiamond(sx, sy, dr, 'rgba(246,249,255,.95)', null, m.dist, false);
         ctx.font = '700 10px ui-monospace,Menlo,monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(m.dist, sx + 1, sy + 3);
         ctx.fillStyle = '#fff'; ctx.fillText(m.dist, sx, sy + 2);
         ctx.textAlign = 'left';
       } else if (m.kind === 2) {
-        drawDiamond(sx, sy, 11, 'rgba(255,70,70,.96)', '空投', m.dist, false);
+        drawDiamond(sx, sy, dr, 'rgba(255,70,70,.96)', '空投', m.dist, false);
       } else if (m.kind === 3) {
-        drawDiamond(sx, sy, 11, 'rgba(120,255,150,.96)', m.label || '信号枪', m.dist, true);
+        drawDiamond(sx, sy, dr, 'rgba(120,255,150,.96)', m.label || '信号枪', m.dist, true);
       } else if (m.kind === 4) {
         var r = 10;
         ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
@@ -593,7 +605,7 @@
       var sx = view.x + mp.x * view.s, sy = view.y + mp.y * view.s;
       if (sx < -30 || sy < -30 || sx > innerWidth + 30 || sy > innerHeight + 30) return;
       var age = (t - (p.born || t)) / 320; fade = Math.min(1, age);
-      var r = 10;
+      var r = pR();
       var col = p.bot ? '#B4BAC6' : teamColor(p.team);
       ctx.globalAlpha = (p.alive ? 0.86 : 0.4) * fade;
       ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
@@ -607,7 +619,7 @@
       if (p.alive) drawCone(sx, sy, r, p.deg, 'rgba(248,249,252,.9)');
       // 距离（圆内白字，位数多了自动缩小）
       var dstr = String(Math.max(0, Math.round(p.dist)));
-      var fs = 10;
+      var fs = Math.max(6.4, Math.min(12, r * 1.0));
       ctx.textAlign = 'center';
       ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,monospace';
       while (ctx.measureText(dstr).width > r * 1.72 && fs > 6.4) { fs -= 0.5; ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,monospace'; }
