@@ -190,7 +190,8 @@
   var view = { x: 0, y: 0, s: 0.1 };
   var cal = { k: 1, dx: 0, dy: 0 };
   var follow = true, hasCentered = false, code = '', client = null;
-  var players = [], selfPos = null, frameAt = 0;
+  var players = [], playerMap = {}, markers = [], markMap = {};
+  var selfNode = null, frameAt = 0, lastFrameAt = 0;
   var dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
   var TILE = 256, tileCache = {}, LOADING = {};
 
@@ -391,97 +392,244 @@
     drawOverlay();
   }
 
-  /* ---------- 覆盖层 ---------- */
-  var palette = ['#FF5D5D','#FF9F45','#FFD958','#7BD96A','#4FD1C5','#5AA9FF','#9B7BFF','#FF7BD1'];
+  /* ---------- 覆盖层（对齐大地图雷达：队伍色圆 + 白圈 + 距离 + 朝向锥） ---------- */
+  var palette = ['#FF7AB2','#62B2FF','#7EE296','#FFC254','#C698FF','#5CE2D6','#FF967E','#A8CCFF'];
   function teamColor(team){
-    if (!team && team !== 0) return 'rgba(214,222,232,.92)';
-    return palette[Math.abs(team) % palette.length];
+    if (team == null || team < 1 || team > 9999) return '#969AA2';
+    return palette[team % palette.length];
   }
+  function angLerp(a, b){                  // 角度插值（走最短方向）
+    if (a == null) return b;
+    var d = b - a; while (d > 180) d -= 360; while (d < -180) d += 360;
+    return a + d;
+  }
+
+  // 每个实体：from/to + 时间，按帧间隔匀速补间，看起来就是连续移动
+  function step(o, tu, tv, tf, dur){
+    var cur = curPos(o);
+    o.from = cur; o.fromF = o.f != null ? o.f : tf;
+    o.to = { x: tu, y: tv };
+    o.toF = tf; o.t0 = now(); o.dur = dur;
+    o.f = tf; o.lastSeen = now();
+    if (o.born == null) o.born = now();
+  }
+  function curPos(o){
+    if (!o.to) return { x: o.tu, y: o.tv };
+    var k = Math.min(1, (now() - o.t0) / o.dur);
+    var e = k;                                     // 匀速：与推送周期等速，无顿感
+    return { x: o.from.x + (o.to.x - o.from.x) * e,
+             y: o.from.y + (o.to.y - o.from.y) * e };
+  }
+  function renderPos(o, sx, sy){
+    if (!o.to) return { x: o.tu, y: o.tv };
+    var k = Math.min(1, (now() - o.t0) / o.dur);
+    return { x: o.from.x + (o.to.x - o.from.x) * k,
+             y: o.from.y + (o.to.y - o.from.y) * k };
+  }
+
+  function drawCone(x, y, r, deg, col){
+    if (deg == null) return;
+    var a = (deg - 90) * Math.PI / 180;
+    var ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+    var r0 = r * 0.95, r1 = r + r * 0.68, w0 = r * 0.38, w1 = r * 0.58;
+    ctx.beginPath();
+    ctx.moveTo(x + ux*r0 + nx*w0, y + uy*r0 + ny*w0);
+    ctx.lineTo(x + ux*r1 + nx*w1, y + uy*r1 + ny*w1);
+    ctx.lineTo(x + ux*r1 - nx*w1, y + uy*r1 - ny*w1);
+    ctx.lineTo(x + ux*r0 - nx*w0, y + uy*r0 - ny*w0);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+  }
+
+  function drawDiamond(x, y, r, edge, label, dist, withDist){
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(0,0,0,.72)';
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+    ctx.closePath(); ctx.stroke();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = edge; ctx.stroke();
+    if (label) {
+      ctx.font = '600 11px -apple-system,PingFang SC,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,.8)';
+      ctx.fillText(label, x + 1, y - r - 4 + (withDist ? 0 : 0));
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x, y - r - 5);
+      if (withDist) {
+        ctx.font = '600 10px ui-monospace,Menlo,monospace';
+        ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillText(dist, x + 1, y + 3);
+        ctx.fillStyle = '#fff'; ctx.fillText(dist, x, y + 2);
+      }
+    }
+    ctx.textAlign = 'left';
+  }
+
   function drawOverlay(){
-    var t = now(), k = 0.3;
-    players.forEach(function(p){
-      if (p.sx == null) { p.sx = p.tu; p.sy = p.tv; }
-      p.sx += (p.tu - p.sx) * k; p.sy += (p.tv - p.sy) * k;
-    });
-    ctx.lineJoin = 'round';
-    players.forEach(function(p){
-      if (p.me) return;
-      var sx = view.x + p.sx * view.s, sy = view.y + p.sy * view.s;
-      if (sx < -30 || sy < -30 || sx > innerWidth + 30 || sy > innerHeight + 30) return;
-      var r = p.alive ? 5 : 4.2;
-      ctx.globalAlpha = p.alive ? 1 : 0.42;
-      ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
-      ctx.fillStyle = p.bot ? 'rgba(146,155,168,.92)' : teamColor(p.team);
-      ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke();
+    var t = now(), fade = 1;
+
+    // 物资：小方点，按档次上色
+    var lootCol = ['rgba(232,238,246,.85)','#7EE296','#62B2FF','#C698FF'];
+    markers.forEach(function(m){
+      if (m.kind !== 5) return;
+      var p = renderPos(m);
+      var sx = view.x + p.x * view.s, sy = view.y + p.y * view.s;
+      if (sx < -10 || sy < -10 || sx > innerWidth + 10 || sy > innerHeight + 10) return;
+      if (view.s < 0.10) return;
+      var sz = view.s > 0.30 ? 4 : 3;
+      ctx.fillStyle = lootCol[m.tier] || lootCol[0];
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
       ctx.globalAlpha = 1;
-      if (p.kills > 0) {
-        ctx.font = '600 10.5px ui-monospace,Menlo,monospace';
-        ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(p.kills, sx + 7.5, sy - 4.5);
-        ctx.fillStyle = '#fff'; ctx.fillText(p.kills, sx + 7, sy - 5);
+    });
+
+    // 载具 / 空投 / 信号枪
+    markers.forEach(function(m){
+      if (m.kind === 5) return;
+      var p = renderPos(m);
+      var sx = view.x + p.x * view.s, sy = view.y + p.y * view.s;
+      if (sx < -20 || sy < -20 || sx > innerWidth + 20 || sy > innerHeight + 20) return;
+      if (m.kind === 1) {
+        drawDiamond(sx, sy, 11, 'rgba(246,249,255,.95)', null, m.dist, false);
+        ctx.font = '700 10px ui-monospace,Menlo,monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(m.dist, sx + 1, sy + 3);
+        ctx.fillStyle = '#fff'; ctx.fillText(m.dist, sx, sy + 2);
+        ctx.textAlign = 'left';
+      } else if (m.kind === 2) {
+        drawDiamond(sx, sy, 11, 'rgba(255,70,70,.96)', '空投', m.dist, false);
+      } else if (m.kind === 3) {
+        drawDiamond(sx, sy, 11, 'rgba(120,255,150,.96)', m.label || '信号枪', m.dist, true);
+      } else if (m.kind === 4) {
+        var r = 10;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
+        ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,40,40,.95)'; ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,40,40,.95)';
+        var k2 = r * 0.72;
+        ctx.beginPath(); ctx.moveTo(sx-k2, sy-k2); ctx.lineTo(sx+k2, sy+k2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx-k2, sy+k2); ctx.lineTo(sx+k2, sy-k2); ctx.stroke();
       }
     });
-    if (selfPos) {
-      var m = worldToMap(selfPos[0], selfPos[1]);
-      if (m) {
-        var sx2 = view.x + m.x * view.s, sy2 = view.y + m.y * view.s;
-        var pulse = 6.5 + Math.sin(t / 380) * 1.8;
-        ctx.beginPath(); ctx.arc(sx2, sy2, 11 + Math.sin(t/380)*3, 0, 6.2832);
-        ctx.fillStyle = 'rgba(76,141,255,.12)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(sx2, sy2, pulse + 3, 0, 6.2832);
-        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.4; ctx.stroke();
-        ctx.beginPath(); ctx.arc(sx2, sy2, 5.6, 0, 6.2832);
-        ctx.fillStyle = '#4C8DFF'; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(sx2, sy2 - 12); ctx.lineTo(sx2 - 3.4, sy2 - 17.5);
-        ctx.lineTo(sx2 + 3.4, sy2 - 17.5); ctx.closePath();
-        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
-      }
+
+    // 人物
+    players.forEach(function(p){
+      if (p.lastSeen && t - p.lastSeen > 6000) return;
+      var mp = renderPos(p);
+      var sx = view.x + mp.x * view.s, sy = view.y + mp.y * view.s;
+      if (sx < -30 || sy < -30 || sx > innerWidth + 30 || sy > innerHeight + 30) return;
+      var age = (t - (p.born || t)) / 320; fade = Math.min(1, age);
+      var r = 10;
+      var col = p.bot ? '#B4BAC6' : teamColor(p.team);
+      ctx.globalAlpha = (p.alive ? 0.86 : 0.4) * fade;
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.globalAlpha = fade;
+      var ring = p.chute ? (p.dist <= 100 ? 'rgba(255,150,40,.96)' : 'rgba(64,158,255,.96)')
+                         : 'rgba(248,249,252,.94)';
+      ctx.lineWidth = p.chute ? 2.6 : 1.8;
+      ctx.strokeStyle = ring;
+      ctx.beginPath(); ctx.arc(sx, sy, r + 1.3, 0, 6.2832); ctx.stroke();
+      if (p.alive) drawCone(sx, sy, r, p.deg, 'rgba(248,249,252,.9)');
+      // 距离（圆内白字，位数多了自动缩小）
+      var dstr = String(Math.max(0, Math.round(p.dist)));
+      var fs = 10;
+      ctx.textAlign = 'center';
+      ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,monospace';
+      while (ctx.measureText(dstr).width > r * 1.72 && fs > 6.4) { fs -= 0.5; ctx.font = '700 ' + fs + 'px ui-monospace,Menlo,monospace'; }
+      ctx.fillStyle = 'rgba(16,18,24,.75)'; ctx.fillText(dstr, sx + 1, sy + fs * 0.36 + 1);
+      ctx.fillStyle = '#FCFCFE'; ctx.fillText(dstr, sx, sy + fs * 0.36);
+      ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+    });
+
+    // 自己
+    if (selfNode && selfNode.to) {
+      var sp = renderPos(selfNode);
+      var sx3 = view.x + sp.x * view.s, sy3 = view.y + sp.y * view.s;
+      ctx.beginPath(); ctx.arc(sx3, sy3, 12 + Math.sin(t/380)*3, 0, 6.2832);
+      ctx.fillStyle = 'rgba(76,141,255,.12)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(sx3, sy3, 8.5, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx3, sy3, 5.4, 0, 6.2832);
+      ctx.fillStyle = '#4C8DFF'; ctx.fill();
+      if (selfNode.deg != null) drawCone(sx3, sy3, 7, selfNode.deg, 'rgba(76,141,255,.95)');
     }
   }
 
   /* ---------- 数据 ---------- */
   function onFrame(d){
     if (!d || !d.p) return;
-    frameAt = now();
+    var t = now();
+    var gap = lastFrameAt ? Math.min(800, Math.max(200, t - lastFrameAt)) : 500;
+    lastFrameAt = t; frameAt = t;
     setConn('live', '实时');
+
     if (d.map) {
       sessionStorage.setItem('vp_map', d.map);
       if (!manualMap) chooseMap(d.map, true);
     }
-    if (d.me && d.me.length === 2) selfPos = d.me;
 
-    var list = d.p.map(function(a){
-      return { name: a[0] || '', uid: String(a[1] == null ? '' : a[1]), team: a[2], kills: a[3] || 0,
-               bot: !!a[4], alive: a[5] !== 0, wx: a[6], wy: a[7] };
-    });
+    var meX = null, meY = null;
+    if (d.me && d.me.length >= 2) { meX = d.me[0]; meY = d.me[1]; }
+    var meMap = (meX != null) ? worldToMap(meX, meY) : null;
+
+    if (meMap) {
+      if (!selfNode) selfNode = { to: { x: meMap.x, y: meMap.y }, from: { x: meMap.x, y: meMap.y },
+                                  t0: t, dur: gap, deg: d.me[2] >= 0 ? d.me[2] : null };
+      else { step(selfNode, meMap.x, meMap.y, d.me[2], gap);
+             var nd = d.me[2] >= 0 ? d.me[2] : null;
+             selfNode.deg = angLerp(selfNode.deg, nd); }
+      if (!hasCentered) {
+        hasCentered = true; follow = true; $('btnFollow').classList.add('on');
+        centerOn(meMap.x, meMap.y, Math.max(minScale() * 2.2, 0.22));
+      } else if (follow) { var cp = curPos(selfNode); centerOn(cp.x, cp.y, view.s); }
+    }
+
     var seen = {};
-    list.forEach(function(p){
-      var m = worldToMap(p.wx, p.wy); if (!m) return;
-      var key = p.uid || p.name; seen[key] = 1;
-      var ex = null;
-      for (var i = 0; i < players.length; i++) if (players[i].key === key) { ex = players[i]; break; }
-      if (ex) { ex.tu = m.x; ex.tv = m.y; ex.kills = p.kills; ex.alive = p.alive;
-                ex.team = p.team; ex.bot = p.bot; ex.wx = p.wx; ex.wy = p.wy; }
-      else players.push({ key: key, name: p.name, uid: p.uid, team: p.team, kills: p.kills, bot: p.bot,
-                          alive: p.alive, wx: p.wx, wy: p.wy, tu: m.x, tv: m.y, sx: m.x, sy: m.y });
-    });
-    players = players.filter(function(p){ return p.me || seen[p.key]; });
-
-    if (selfPos) {
-      var mp = worldToMap(selfPos[0], selfPos[1]);
-      if (mp) {
-        if (!hasCentered) { hasCentered = true; follow = true; $('btnFollow').classList.add('on');
-          centerOn(mp.x, mp.y, Math.max(minScale() * 2.2, 0.22)); }
-        else if (follow) centerOn(mp.x, mp.y, view.s);
+    (d.p || []).forEach(function(a){
+      if (!a || a.length < 8) return;
+      var mp = worldToMap(a[6], a[7]); if (!mp) return;
+      var key = String(a[1] || a[0] || '');
+      seen[key] = 1;
+      var dist = (meX != null) ? Math.round(Math.sqrt(Math.pow(a[6] - meX, 2) + Math.pow(a[7] - meY, 2))) : 0;
+      var p = playerMap[key];
+      if (!p) {
+        p = playerMap[key] = { key: key, name: a[0] || '', uid: String(a[1] || ''),
+                               team: a[2], kills: a[3] || 0, bot: !!a[4], alive: a[5] !== 0,
+                               deg: a[8] >= 0 ? a[8] : null, dist: dist, chute: !!a[10],
+                               tu: mp.x, tv: mp.y, to: { x: mp.x, y: mp.y },
+                               from: { x: mp.x, y: mp.y }, t0: t, dur: gap,
+                               born: t, lastSeen: t };
+        players.push(p);
+      } else {
+        p.name = a[0] || ''; p.kills = a[3] || 0; p.bot = !!a[4]; p.alive = a[5] !== 0;
+        p.chute = !!a[10]; p.dist = dist;
+        p.deg = angLerp(p.deg, a[8] >= 0 ? a[8] : null);
+        step(p, mp.x, mp.y, a[8], gap);
       }
-    }
+    });
+    players = players.filter(function(p){
+      return seen[p.key] || (t - (p.lastSeen || t)) < 6000;
+    });
+    players.forEach(function(p){ if (!seen[p.key]) { p.alive = false; } else { p.lastSeen = t; } });
 
-    if (list.length) {
-      var xs = list.map(function(p){ return p.wx; }), ys = list.map(function(p){ return p.wy; });
-      $('cRange').textContent = Math.min.apply(null,xs) + '~' + Math.max.apply(null,xs) + ' / ' +
-                                Math.min.apply(null,ys) + '~' + Math.max.apply(null,ys);
-    }
-    renderRows(list);
+    var newMarks = [], mm = {};
+    (d.k || []).forEach(function(a){
+      if (!a || a.length < 6) return;
+      var mp = worldToMap(a[0], a[1]); if (!mp) return;
+      var key = a[2] + '|' + a[0] + '|' + a[1] + '|' + a[5];
+      var old = markMap[key];
+      var m = { kind: a[2], tier: a[3] || 0, dist: a[4] || 0, label: a[5] || '',
+                tu: mp.x, tv: mp.y, from: { x: mp.x, y: mp.y },
+                to: { x: mp.x, y: mp.y }, t0: now(), dur: gap };
+      step(m, mp.x, mp.y, 0, gap);
+      newMarks.push(m); mm[key] = m;
+    });
+    markers = newMarks; markMap = mm;
+
+    renderRows((d.p || []).map(function(a){
+      return { name: a[0] || '', team: a[2], kills: a[3] || 0, bot: !!a[4], alive: a[5] !== 0 };
+    }));
   }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -492,11 +640,11 @@
     if (!list.length) { box.innerHTML = '<div class="empty">等待数据</div>'; return; }
     var sorted = list.slice().sort(function(a,b){ return b.kills - a.kills; });
     box.innerHTML = sorted.slice(0, 50).map(function(p, i){
-      var c = p.bot ? '#929BA8' : teamColor(p.team);
+      var c = p.bot ? '#92A0B4' : teamColor(p.team);
       return '<div class="row"><span class="ix num">' + (i+1) + '</span>' +
         '<i class="dm" style="background:' + c + ';opacity:' + (p.alive ? 1 : .4) + '"></i>' +
         '<span class="nm">' + esc(p.name || '未知') + '</span>' +
-        (p.bot ? '<span class="tag bot">人机</span>' : (p.team != null ? '<span class="tag num">' + p.team + '</span>' : '')) +
+        (p.bot ? '<span class="tag bot">人机</span>' : (p.team ? '<span class="tag num">' + p.team + '</span>' : '')) +
         '<span class="kills num">' + p.kills + '</span></div>';
     }).join('');
   }
