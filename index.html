@@ -257,6 +257,77 @@
   .row .ix{font-size:12px}
   .row .bar{width:44px;height:3.5px;border-radius:3px}
 
+
+  /* ================= V555 结构重做 ================= */
+  #top{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:30}
+  .pill{display:flex;align-items:center;gap:11px;height:58px;padding:0 10px 0 12px;border-radius:19px;
+    background:rgba(20,24,30,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,.075);box-shadow:0 10px 30px rgba(0,0,0,.34)}
+  .pill .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(160deg,#2E6BE8,#5793FF);
+    display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 14px rgba(78,141,255,.4)}
+  .pill .logo svg{width:18px;height:18px}
+  .pill .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .pill .tt b{font-size:15.5px;font-weight:640;letter-spacing:.01em;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill .tt .s{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2)}
+  .pill .tt .s em{font-style:normal;color:var(--ink-3)}
+  .pill .tt .s em::before{content:'·';margin-right:7px;color:var(--ink-3)}
+  .pill .mpBtn{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.07);
+    background:rgba(255,255,255,.055);display:grid;place-items:center;color:var(--ink-2);flex:0 0 auto}
+  .pill .mpBtn svg{width:17px;height:17px}
+
+  #mapPick{position:fixed;inset:0;z-index:56;display:none;background:rgba(8,10,14,.5);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top,0px) + 78px) 12px 12px}
+  #mapPick.on{display:block}
+  .mpWrap{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;
+    background:rgba(18,22,28,.92);border:1px solid rgba(255,255,255,.07);border-radius:22px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .mpHead{display:flex;align-items:center;padding:14px 16px 8px;gap:10px}
+  .mpHead h3{margin:0;font-size:15px;font-weight:640;color:var(--ink)}
+  .mpHead button{margin-left:auto;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink-2);font-size:12px}
+  #mpGrid{flex:1;overflow-y:auto;padding:6px 12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mpItem{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.07);
+    background:#151A21;aspect-ratio:1/1;display:block;padding:0}
+  .mpItem{background-size:cover;background-position:center;background-color:#151A21}
+  .mpItem::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 58%,rgba(4,6,10,.8))}
+  .mpItem .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12px;color:#fff;
+    background:linear-gradient(transparent,rgba(4,6,10,.82));text-align:left}
+  .mpItem.on{border-color:rgba(78,141,255,.9);box-shadow:0 0 0 2px rgba(78,141,255,.25) inset}
+
+  /* 名单横滑条（收起状态） */
+  #strip{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 14px;scrollbar-width:none}
+  #strip::-webkit-scrollbar{display:none}
+  .pc{flex:0 0 auto;display:flex;align-items:center;gap:7px;height:42px;padding:0 13px;border-radius:13px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.05)}
+  .pc i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .pc span{font-size:12.5px;color:var(--ink);max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc em{font-style:normal;font-size:10.5px;color:var(--ink-3);font-family:ui-monospace,Menlo,monospace}
+  #sheet.open #strip{display:none}
+
+  /* 悬浮名单卡（不再贴满宽） */
+  #sheet{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);border-radius:22px;
+    background:rgba(16,19,24,.92);border:1px solid rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.07);
+    box-shadow:0 -12px 44px rgba(0,0,0,.42);transform:translateY(calc(100% - 108px));height:66%;max-height:66%}
+  #sheet.open{transform:translateY(0)}
+  #sheet .head{padding:12px 16px 4px}
+
+
+  html[data-theme="light"] .pill{background:rgba(255,255,255,.82);border-color:rgba(17,24,39,.07);
+    box-shadow:0 12px 36px rgba(24,39,75,.16)}
+  html[data-theme="light"] .pill .tt b{color:#12161C}
+  html[data-theme="light"] .pill .tt .s{color:#5C6675}
+  html[data-theme="light"] .pill .mpBtn{background:rgba(17,24,39,.05);border-color:rgba(17,24,39,.08);color:#5A6472}
+  html[data-theme="light"] #mapPick{background:rgba(238,241,245,.55)}
+  html[data-theme="light"] .mpWrap{background:rgba(255,255,255,.96);border-color:rgba(17,24,39,.07);
+    box-shadow:0 30px 70px rgba(24,39,75,.24)}
+  html[data-theme="light"] .mpHead h3{color:#12161C}
+  html[data-theme="light"] .mpHead button{background:rgba(17,24,39,.05);border-color:rgba(17,24,39,.08);color:#5C6675}
+  html[data-theme="light"] .mpItem{border-color:rgba(17,24,39,.08);background:#EDF0F5}
+  html[data-theme="light"] .pc{background:rgba(255,255,255,.86);border-color:rgba(17,24,39,.06)}
+  html[data-theme="light"] .pc span{color:#12161C}
+  html[data-theme="light"] .pc em{color:#8A94A3}
+
 </style>
 </head>
 <body>
@@ -265,14 +336,24 @@
   <canvas id="fx"></canvas>
 </div>
 
-<div id="bar">
-  <div class="top">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
-    <h1>雷达</h1>
-    <span class="mapName" id="mapName">载入中</span>
-    <span class="stat"><i class="dot" id="connDot"></i><span id="connText">未连接</span></span>
+<div id="top">
+  <div class="pill">
+    <i class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></i>
+    <div class="tt">
+      <b id="mapName">载入中</b>
+      <span class="s"><i class="dot" id="connDot"></i><span id="connText">未连接</span><em id="pc">0 人</em></span>
+    </div>
+    <button id="btnMaps" class="mpBtn" aria-label="地图">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg>
+    </button>
   </div>
-  <div id="chips"></div>
+</div>
+
+<div id="mapPick">
+  <div class="mpWrap">
+    <div class="mpHead"><h3>地图</h3><button id="mpClose">关闭</button></div>
+    <div id="mpGrid"></div>
+  </div>
 </div>
 
 <div id="tools">
@@ -320,6 +401,7 @@
   <div class="head"><h2>本局</h2><span class="n num" id="sheetCount">0 人</span>
     <div id="sort"><button data-s="kills" class="on">击杀</button><button data-s="dist">距离</button></div>
   </div>
+  <div id="strip"></div>
   <div id="rows"><div class="empty">等待数据</div></div>
 </div>
 
@@ -362,7 +444,7 @@
 
   /* ---------- 尺寸 ---------- */
   function rect(){
-    var bar = $('bar').getBoundingClientRect();
+    var bar = $('top').getBoundingClientRect();
     var sheet = $('sheet').getBoundingClientRect();
     var top = Math.max(76, bar.bottom + 8);
     var bot = sheet.top + 8;
@@ -406,18 +488,29 @@
     return pick;
   }
   function buildChips(){
-    var box = $('chips'); box.innerHTML = '';
+    var box = $('mpGrid'); box.innerHTML = '';
     catalog.maps.forEach(function(m){
       var b = document.createElement('button');
-      b.className = 'chip'; b.textContent = m.name; b._id = m.id;
-      b.addEventListener('click', function(){ manualMap = true; chooseMap(m.name, false); });
+      b.className = 'mpItem'; b._id = m.id;
+      b.style.backgroundImage = 'url(maps/' + m.id + '/tiles/0/0/0.webp)';
+      b.innerHTML = '<span class="cap">' + String(m.name).replace(/[<&>"]/g, '') + '</span>';
+      b.addEventListener('click', function(){
+        manualMap = true; chooseMap(m.name, false);
+        document.getElementById('mapPick').classList.remove('on');
+      });
       box.appendChild(b);
     });
-    box.addEventListener('wheel', function(e){ if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive:false});
   }
   function markChip(){
-    [].forEach.call($('chips').children, function(c){ c.classList.toggle('on', curMap && c._id === curMap.id); });
+    var box = $('mpGrid'); if (!box) return;
+    [].forEach.call(box.children, function(c){ c.classList.toggle('on', curMap && c._id === curMap.id); });
   }
+  (function(){
+    var mp = document.getElementById('mapPick');
+    document.getElementById('btnMaps').addEventListener('click', function(){ mp.classList.toggle('on'); });
+    document.getElementById('mpClose').addEventListener('click', function(){ mp.classList.remove('on'); });
+    mp.addEventListener('click', function(e){ if (e.target === mp) mp.classList.remove('on'); });
+  })();
 
   function chooseMap(name, auto){
     if (!catalog) return;
@@ -655,16 +748,18 @@
     ctx.lineTo(x0, y0 + r); ctx.arcTo(x0, y0, x0 + r, y0, r);
     ctx.closePath();
   }
+  var TAG_BOXES = [];
   function drawTag(p, x, y, r){
-    if (r < 7.0) return;        // 全图视角人挤成一团，标签直接不画
+    if (r < 7.0) return;
+    var dense = r < 9.6;        // 全图视角人挤成一团，标签直接不画
     var lines = [];
     var nf = Math.max(8.5, Math.min(12.5, r * 1.02));
     var nfs = nf.toFixed(1);
     if (SHOW.name && p.name) lines.push({ t: p.name, c: '#FFFFFF', f: '600 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
     if (SHOW.hp) lines.push({ t: '血量：' + Math.max(0, Math.round(p.hp == null ? 100 : p.hp)), c: (p.hp != null && p.hp < 35) ? '#FF8080' : '#E7EEF9', f: '500 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
     var gn = gunName(p.wid);
-    if (SHOW.gun && gn) lines.push({ t: gn, c: '#DCE6F6', f: '500 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
-    if (SHOW.ammo && p.max) lines.push({ t: p.cur + '/' + p.max, c: '#BFCBE0', f: '600 ' + nfs + 'px ui-monospace,Menlo,monospace' });
+    if (SHOW.gun && gn && !dense) lines.push({ t: gn, c: '#DCE6F6', f: '500 ' + nfs + 'px -apple-system,PingFang SC,sans-serif' });
+    if (SHOW.ammo && p.max && !dense) lines.push({ t: p.cur + '/' + p.max, c: '#BFCBE0', f: '600 ' + nfs + 'px ui-monospace,Menlo,monospace' });
     if (!lines.length) return;
     var lh = Math.max(10.5, Math.min(14, r * 1.22));
     var y0 = y + r + lh + 2, maxW = Math.max(108, Math.min(150, r * 12.5));
@@ -672,16 +767,30 @@
     var maxTextW = 0;
     for (var j = 0; j < lines.length; j++) { ctx.font = lines[j].f; maxTextW = Math.max(maxTextW, ctx.measureText(lines[j].t).width); }
     var bx = maxTextW / 2 + 5;
-    rrect(x - bx, y0 - 10.5, x + bx, y0 + (lines.length - 1) * lh + 4.5, 5);
+    var H = (lines.length - 1) * lh + 16.5;
+    var cands = [[0,0],[0,-H - 2*r - 6],[0,H + 2*r + 6],[bx + 6,0],[-bx - 6,0]];
+    var tx = x, ty = y0, placed = false;
+    for (var q2 = 0; q2 < cands.length; q2++) {
+      var cx0 = x + cands[q2][0], cy0 = y0 + cands[q2][1];
+      var bb = { l: cx0 - bx - 1, r: cx0 + bx + 1, t: cy0 - 12, b: cy0 + (lines.length - 1) * lh + 6 };
+      var hit = false;
+      for (var q = 0; q < TAG_BOXES.length; q++) {
+        var o = TAG_BOXES[q];
+        if (bb.l < o.r && bb.r > o.l && bb.t < o.b && bb.b > o.t) { hit = true; break; }
+      }
+      if (!hit) { tx = cx0; ty = cy0; TAG_BOXES.push(bb); placed = true; break; }
+    }
+    if (!placed) return;
+    rrect(tx - bx, ty - 10.5, tx + bx, ty + (lines.length - 1) * lh + 4.5, 5);
     ctx.fillStyle = 'rgba(8,10,14,.46)'; ctx.fill();
     for (var i = 0; i < lines.length; i++) {
       var L = lines[i];
       ctx.font = L.f;
       var w = ctx.measureText(L.t).width;
       if (w > maxW) { var cut = L.t; while (cut.length > 1 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1); L.t = cut + '…'; }
-      var cy = y0 + i * lh;
-      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillText(L.t, x + 1, cy + 1);
-      ctx.fillStyle = L.c; ctx.fillText(L.t, x, cy);
+      var cy = ty + i * lh;
+      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillText(L.t, tx + 1, cy + 1);
+      ctx.fillStyle = L.c; ctx.fillText(L.t, tx, cy);
     }
     ctx.textAlign = 'left';
   }
@@ -773,6 +882,7 @@
       ctx.globalAlpha = 1;
     });
 
+    TAG_BOXES.length = 0;
     // 自己
     if (selfNode && selfNode.to) {
       var sp = renderPos(selfNode);
@@ -872,6 +982,7 @@
     });
     markers = newMarks; markMap = mm;
 
+    $('pc').textContent = ((d.p || []).length) + ' 人';
     renderRows((d.p || []).filter(function(a){ return !(a.length > 9 && a[9] != null && a[9] <= 0.01); }).map(function(a){
       return { key: String(a[1] || a[0] || ''), name: a[0] || '', team: a[2], kills: a[3] || 0,
                bot: !!a[4], alive: a[5] !== 0, hp: a.length > 9 ? a[9] : 100,
@@ -883,6 +994,14 @@
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   var ROWS_CACHE = [];
   var SORT = 'kills';
+  function renderStrip(list){
+    var box = $('strip'); if (!box) return;
+    box.innerHTML = list.slice(0, 14).map(function(p){
+      var c = p.bot ? '#96A0AE' : teamColor(p.team);
+      return '<button class="pc" data-key="' + esc(p.key || '') + '"><i style="background:' + c + '"></i>' +
+        '<span>' + esc(p.name || '未知') + '</span><em>' + (p.dist == null ? '—' : p.dist + 'm') + '</em></button>';
+    }).join('');
+  }
   function renderRows(list){
     $('sheetCount').textContent = list.length + ' 人';
     var box = $('rows');
@@ -892,6 +1011,7 @@
       return (b.kills || 0) - (a.kills || 0) || (a.dist || 0) - (b.dist || 0);
     });
     ROWS_CACHE = sorted;
+    renderStrip(sorted);
     box.innerHTML = sorted.slice(0, 60).map(function(p, i){
       var c = p.bot ? '#96A0AE' : teamColor(p.team);
       var hp = Math.max(0, Math.min(100, p.hp == null ? 100 : p.hp));
@@ -917,6 +1037,17 @@
     });
   })();
   (function(){
+    function focusKey(elm){
+      var key = elm.getAttribute('data-key');
+      var p = playerMap[key]; if (!p) return;
+      var mp = renderPos(p);
+      follow = false; $('btnFollow').classList.remove('on');
+      centerOn(mp.x, mp.y, Math.max(view.s, minScale() * 3.2));
+      p.ping = now() + 1600;
+    }
+    document.getElementById('strip').addEventListener('click', function(e){
+      var c = e.target.closest('.pc'); if (c) focusKey(c);
+    });
     document.getElementById('rows').addEventListener('click', function(e){
       var row = e.target.closest('.row'); if (!row) return;
       var key = row.getAttribute('data-key');
@@ -1059,8 +1190,15 @@
   $('btnFit').addEventListener('click', function(){ follow = false; $('btnFollow').classList.remove('on'); fitView(); });
   $('btnCal').addEventListener('click', function(){ $('cal').classList.toggle('on'); this.classList.toggle('on'); });
   $('sheet').addEventListener('click', function(e){
-    if (e.target.closest('.row') || e.target.closest('#rows')) return;
+    if (e.target.closest('.row') || e.target.closest('#rows') || e.target.closest('#strip')) return;
+    var willOpen = !this.classList.contains('open');
     this.classList.toggle('open');
+    if (!willOpen) { this.style.height = ''; return; }
+    var sh = this;
+    requestAnimationFrame(function(){
+      var h = 64 + $('rows').scrollHeight + 10;
+      sh.style.height = Math.min(innerHeight * 0.66, Math.max(170, h)) + 'px';
+    });
   });
 
   /* ---------- 校准 ---------- */
