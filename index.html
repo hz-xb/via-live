@@ -396,26 +396,31 @@
   html[data-theme="light"] .vpItem.on{background:rgba(47,107,255,.12)}
 
 
-  /* 小窗模式：只留地图，顶部细条，工具栏缩成两列小按钮，底部名单不显示 */
+  /* 小窗模式：只留地图，顶部单行细条，工具栏缩成右侧两列小方块，底部名单不显示 */
   body.mini #sheet{display:none}
-  body.mini #top{left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 5px)}
-  body.mini .pill{height:42px;border-radius:14px;padding:0 7px;gap:8px}
-  body.mini .pill .logo{width:25px;height:25px;border-radius:7px}
-  body.mini .pill .tt{gap:1px}
-  body.mini .pill .tt b{font-size:12.5px}
-  body.mini .pill .tt .s{font-size:9.5px;gap:5px}
-  body.mini .mpBtn{width:30px;height:30px;border-radius:9px}
-  body.mini #tools{right:6px;top:calc(env(safe-area-inset-top,0px) + 56px);gap:5px;display:grid;
-    grid-template-columns:repeat(2,30px);grid-auto-rows:30px;width:65px}
-  body.mini .tool{width:30px;height:30px;border-radius:9px}
-  body.mini .tool svg{width:14px;height:14px}
+  body.mini #top{left:5px;right:5px;top:calc(env(safe-area-inset-top,0px) + 4px)}
+  body.mini .pill{height:36px;border-radius:12px;padding:0 6px;gap:7px}
+  body.mini .pill .logo{width:21px;height:21px;border-radius:6px}
+  body.mini .pill .tt{gap:0}
+  body.mini .pill .tt b{font-size:11.5px}
+  body.mini .pill .tt .s{font-size:9px;gap:4px}
+  body.mini .pill .tt .s #connText{display:none}
+  body.mini .mpBtn{width:26px;height:26px;border-radius:8px}
+  body.mini #tools{right:5px;top:calc(env(safe-area-inset-top,0px) + 46px);gap:4px;display:grid;
+    grid-template-columns:repeat(2,26px);grid-auto-rows:26px;width:56px}
+  body.mini .tool{width:26px;height:26px;border-radius:8px}
+  body.mini .tool svg{width:12.5px;height:12.5px}
   body.mini #btnTheme,body.mini #btnCal{display:none}
-  body.mini #vtag{left:8px;top:calc(env(safe-area-inset-top,0px) + 52px);height:26px;padding:0 9px;font-size:11px;border-radius:8px}
-  body.mini #dl{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);padding:10px 12px;border-radius:14px}
-  body.mini #dl .dt{font-size:12px}
-  body.mini #dl .dd{display:none}
-  body.mini #dl .dbar{margin:7px 0 6px}
-  body.mini #dl .drow button{height:28px;font-size:11.5px}
+  body.mini #vtag{left:6px;top:calc(env(safe-area-inset-top,0px) + 42px);height:24px;padding:0 8px;font-size:10.5px;border-radius:7px}
+  body.mini #dl{left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 5px);padding:9px 11px;border-radius:13px}
+  body.mini #dl .dt,body.mini #dl .dd,body.mini #dl .dbar{display:none}
+  body.mini #dl{padding:7px 10px}
+  body.mini #dl .drow span{font-size:10.5px}
+  body.mini #dl .drow button{height:26px;font-size:11px;padding:0 10px}
+  body.mini #dl .drow{gap:6px}
+  body.mini .pill,body.mini #tools{transition:opacity .35s ease}
+  body.mini.quiet .pill{opacity:.55}
+  body.mini.quiet #tools{opacity:.42}  body.mini #dl .drow button{height:28px;font-size:11.5px}
 
 </style>
 </head>
@@ -638,10 +643,15 @@
     }
     for (var i = 0; i < 6; i++) step();
   }
+  var QUIET_T = 0;
+  function quietReset(){
+    clearTimeout(QUIET_T); document.body.classList.remove('quiet');
+    QUIET_T = setTimeout(function(){ if (document.body.classList.contains('mini')) document.body.classList.add('quiet'); }, 4200);
+  }
   function applyMini(){
     var m = /\bmini=1\b/.test(location.search) ? true :
             /\bfull=1\b/.test(location.search) ? false :
-            (innerHeight < 640 || innerWidth < 500);
+            (innerHeight < 700 || innerWidth < 560);
     document.body.classList.toggle('mini', m);
   }
   function syncViewTag(){
@@ -1516,7 +1526,10 @@
   resize();
   initCacheUI();
   initViewUI();
+  if (window.quietReset) quietReset();
   applyMini(); addEventListener('resize', applyMini);
+  ['pointerdown','touchstart','wheel'].forEach(function(ev){ addEventListener(ev, quietReset, {passive:true}); });
+  quietReset();
   addEventListener('orientationchange', function(){ setTimeout(applyMini, 120); });
   setConn('', '未连接');
   requestAnimationFrame(draw);
