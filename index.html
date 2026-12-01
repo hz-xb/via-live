@@ -59,8 +59,8 @@
     box-shadow:0 4px 14px rgba(47,107,255,.28);
     display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:.04em;
   }
-  .brand b{font-size:16.5px;letter-spacing:-.015em}
-  .brand span{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+  .brand b{font-size:16.5px;letter-spacing:-.015em;white-space:nowrap}
+  .brand span{font-size:12px;color:var(--ink-3);letter-spacing:.02em;white-space:nowrap}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
   .pill{
     display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;
@@ -220,6 +220,12 @@
   .loadline{font-size:12.5px;color:var(--ink-3);padding:12px 14px;background:#F7F7F9;border-radius:12px;line-height:1.6}
   .footnote{margin:34px 0 46px;color:var(--ink-3);font-size:12px;line-height:1.9;text-align:center}
   .footnote b{color:var(--ink-2)}
+  @media (max-width:720px){
+    .brand span{display:none}
+    .brand b{font-size:15px}
+    .top-inner{gap:10px}
+    .top-right .pill:last-of-type{display:none}
+  }
   @media (max-width:980px){
     .hero{grid-template-columns:1fr;padding-top:44px;gap:30px}
     h1{font-size:34px}
@@ -425,10 +431,16 @@
   }
 
   function renderTable(players){
+    const total = players.length;
+    if(!total){
+      $('empty').style.display='block';
+      $('empty').innerHTML='<b>本局还没有可读玩家</b>300 米内暂时没扫到已加载的人，或本局刚开局。数据一到会自动出现。';
+    }
     const list = (filter === 'all' ? players : players.filter(p => filter === 'bot' ? p.bot : !p.bot))
       .slice().sort((a,b)=> b.kills - a.kills || a.name.localeCompare(b.name));
     const tb = $('tbody'); tb.innerHTML = '';
     $('empty').style.display = list.length ? 'none' : 'block';
+    if(!list.length && total) $('empty').innerHTML='<b>这个分类暂时没人</b>切到「全部」看看，人机/真人的判定会随数据刷新。';
     list.forEach((p, i) => {
       const tr = document.createElement('tr');
       const rkCls = i===0?'g1':i===1?'g2':i===2?'g3':'';
