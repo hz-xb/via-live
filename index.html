@@ -286,11 +286,11 @@
   .mpHead h3{margin:0;font-size:15px;font-weight:640;color:var(--ink)}
   .mpHead button{margin-left:auto;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line);
     background:rgba(255,255,255,.05);color:var(--ink-2);font-size:12px}
-  #mpGrid{flex:1;overflow-y:auto;padding:6px 12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #mpGrid{flex:1;overflow-y:auto;padding:6px 12px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .mpItem{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.07);
-    background:#151A21;aspect-ratio:1/1;display:block;padding:0}
+    background:#151A21;display:block;padding:0}
   .mpItem{background-size:cover;background-position:center;background-color:#151A21}
-  .mpItem::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 58%,rgba(4,6,10,.8))}
+  .mpItem::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,rgba(4,6,10,.85))}
   .mpItem .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12px;color:#fff;
     background:linear-gradient(transparent,rgba(4,6,10,.82));text-align:left}
   .mpItem.on{border-color:rgba(78,141,255,.9);box-shadow:0 0 0 2px rgba(78,141,255,.25) inset}
@@ -328,6 +328,37 @@
   html[data-theme="light"] .pc span{color:#12161C}
   html[data-theme="light"] .pc em{color:#8A94A3}
 
+
+  /* 本地地图缓存提示 */
+  #dl{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 122px);z-index:44;
+    display:none;padding:14px 16px 12px;border-radius:18px;background:rgba(20,24,30,.94);
+    border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 44px rgba(0,0,0,.4);backdrop-filter:blur(18px)}
+  #dl.on{display:block}
+  #dl .dt{font-size:13.5px;font-weight:640;color:var(--ink)}
+  #dl .dd{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  #dl .dbar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin:10px 0 8px;overflow:hidden}
+  #dl .dbar i{display:block;height:100%;width:0;background:#4E8DFF;transition:width .2s}
+  #dl .drow{display:flex;align-items:center;gap:8px}
+  #dl .drow span{font-size:11.5px;color:var(--ink-2);flex:1}
+  #dl .drow button{height:32px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.06);color:var(--ink);font-size:12.5px}
+  #dl .drow button#dlGo{background:#4E8DFF;border-color:transparent;color:#fff;font-weight:600}
+  #dl .drow button:disabled{opacity:.5}
+  .mpItem.na{opacity:.5}
+  .mpItem.na .cap::after{content:' · 暂无精图';color:#FFB86B}
+  .mpItem .mpTag{position:absolute;left:8px;top:8px;z-index:3;font-size:10px;padding:2px 6px;border-radius:6px;
+    background:rgba(47,107,255,.85);color:#fff}
+
+
+  html[data-theme="light"] #dl{background:rgba(255,255,255,.96);border-color:rgba(17,24,39,.07);
+    box-shadow:0 18px 44px rgba(24,39,75,.2)}
+  html[data-theme="light"] #dl .dt{color:#12161C}
+  html[data-theme="light"] #dl .dd{color:#8A94A3}
+  html[data-theme="light"] #dl .dbar{background:rgba(17,24,39,.1)}
+  html[data-theme="light"] #dl .drow span{color:#5C6675}
+  html[data-theme="light"] #dl .drow button{background:rgba(17,24,39,.05);border-color:rgba(17,24,39,.08);color:#12161C}
+  html[data-theme="light"] #dl .drow button#dlGo{background:#2F6BFF;color:#fff}
+
 </style>
 </head>
 <body>
@@ -347,6 +378,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13M15 7v13"/></svg>
     </button>
   </div>
+</div>
+
+<div id="dl">
+  <div class="dt">本局地图还没存到本地</div>
+  <div class="dd">下载一次，之后没加速器也能画图</div>
+  <div class="dbar"><i id="dlBar"></i></div>
+  <div class="drow"><span id="dlInfo">准备中</span><button id="dlGo">下载</button><button id="dlSkip">以后</button></div>
 </div>
 
 <div id="mapPick">
@@ -436,6 +474,104 @@
   var selfNode = null, frameAt = 0, lastFrameAt = 0;
   var dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
   var TILE = 256, tileCache = {}, LOADING = {};
+  var OFFLINE = {}, cacheChecked = false, IDB = null, DL_TASK = null;
+
+  /* ---------- 本地瓦片缓存（IndexedDB） ---------- */
+  function openDB(){
+    if (IDB) return Promise.resolve(IDB);
+    return new Promise(function(res){
+      var r = indexedDB.open('vp_maps_v1', 1);
+      r.onupgradeneeded = function(){ if (!r.result.objectStoreNames.contains('t')) r.result.createObjectStore('t'); };
+      r.onsuccess = function(){ IDB = r.result; res(IDB); };
+      r.onerror = function(){ res(null); };
+    });
+  }
+  function idbGet(k){
+    return openDB().then(function(db){
+      if (!db) return null;
+      return new Promise(function(res){
+        var q = db.transaction('t','readonly').objectStore('t').get(k);
+        q.onsuccess = function(){ res(q.result || null); };
+        q.onerror = function(){ res(null); };
+      });
+    });
+  }
+  function idbPut(k, v){
+    return openDB().then(function(db){
+      if (!db) return 0;
+      return new Promise(function(res){
+        var q = db.transaction('t','readwrite').objectStore('t').put(v, k);
+        q.onsuccess = function(){ res(1); };
+        q.onerror = function(){ res(0); };
+      });
+    });
+  }
+  function mapTileList(m){
+    var out = [];
+    for (var z = 0; z <= m.maxZoom; z++) {
+      var n = 1 << z;
+      for (var x = 0; x < n; x++) for (var y = 0; y < n; y++) out.push(z + '/' + x + '/' + y);
+    }
+    return out;
+  }
+  function tileUrl(m, k){
+    return m.tileUrlTemplate.replace('{z}', k.split('/')[0]).replace('{x}', k.split('/')[1]).replace('{y}', k.split('/')[2]);
+  }
+  function checkCache(){
+    if (!curMap || !curMap.hasTiles) return;
+    var m = curMap;
+    idbGet('mm:' + m.id).then(function(v){
+      if (v) { OFFLINE[m.id] = 1; draw(); return; }
+      var n = mapTileList(m).length;
+      $('dlInfo').textContent = '约 ' + Math.max(1, Math.round(n * 13 / 1024)) + ' MB · ' + n + ' 块';
+      $('dlBar').style.width = '0%';
+      $('dlGo').disabled = false; $('dlGo').textContent = '下载';
+      $('dl').classList.add('on');
+    });
+  }
+  function downloadMap(){
+    var m = curMap;
+    if (!m || !m.hasTiles || DL_TASK) return;
+    var list = mapTileList(m), total = list.length, done = 0, fail = 0, bytes = 0, idx = 0;
+    DL_TASK = { id: m.id };
+    $('dlGo').disabled = true; $('dlGo').textContent = '下载中';
+    $('dl').classList.add('on');
+    function step(){
+      if (!DL_TASK || DL_TASK.id !== m.id) return;
+      if (idx >= total) {
+        var okn = done;
+        idbPut('mm:' + m.id, { n: okn, at: Date.now(), bytes: bytes }).then(function(){
+          OFFLINE[m.id] = 1;
+          $('dlBar').style.width = '100%';
+          $('dlInfo').textContent = '已存本地 · ' + okn + ' 块 · ' + (bytes / 1048576).toFixed(1) + ' MB';
+          $('dlGo').textContent = '已存好';
+          setTimeout(function(){ $('dl').classList.remove('on'); }, 900);
+          toast('地图已存到手机，下次不用加速器');
+          draw();
+          DL_TASK = null;
+        });
+        return;
+      }
+      var k = list[idx++];
+      fetch(tileUrl(m, k), { cache: 'force-cache' }).then(function(r){
+        if (!r.ok) throw 0;
+        return r.blob();
+      }).then(function(b){
+        bytes += b.size; done++;
+        return idbPut('t:' + m.id + ':' + k, b);
+      }).catch(function(){ fail++; }).then(function(){
+        var p = Math.round((done + fail) / total * 100);
+        $('dlBar').style.width = p + '%';
+        $('dlInfo').textContent = '下载中 ' + p + '% · ' + done + '/' + total;
+        step();
+      });
+    }
+    for (var i = 0; i < 6; i++) step();
+  }
+  function initCacheUI(){
+    $('dlGo').addEventListener('click', downloadMap);
+    $('dlSkip').addEventListener('click', function(){ $('dl').classList.remove('on'); });
+  }
 
   function now(){ return performance.now(); }
   function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on');
@@ -457,7 +593,7 @@
     cv.style.width = innerWidth + 'px';
     cv.style.height = innerHeight + 'px';
   }
-  addEventListener('resize', function(){ resize(); fitView(); draw(); });
+  addEventListener('resize', function(){ resize(); sizeGrid(); fitView(); draw(); });
 
   /* ---------- 地图 ---------- */
   fetch('maps/catalog.json').then(function(r){ return r.json(); }).then(function(d){
@@ -491,15 +627,24 @@
     var box = $('mpGrid'); box.innerHTML = '';
     catalog.maps.forEach(function(m){
       var b = document.createElement('button');
-      b.className = 'mpItem'; b._id = m.id;
-      b.style.backgroundImage = 'url(maps/' + m.id + '/tiles/0/0/0.webp)';
+      b.className = 'mpItem' + (m.hasTiles ? '' : ' na'); b._id = m.id;
+      var thumb = m.thumbUrl || m.previewUrl;
+      if (thumb) b.style.backgroundImage = 'url(' + thumb + ')';
       b.innerHTML = '<span class="cap">' + String(m.name).replace(/[<&>"]/g, '') + '</span>';
       b.addEventListener('click', function(){
+        if (!m.hasTiles) { toast('这张图只有预览，没有坐标精图'); return; }
         manualMap = true; chooseMap(m.name, false);
         document.getElementById('mapPick').classList.remove('on');
       });
       box.appendChild(b);
     });
+    sizeGrid();
+  }
+  function sizeGrid(){
+    var box = $('mpGrid');
+    if (!box || !box.clientWidth) return;
+    var w = (box.clientWidth - 16) / 3;
+    box.style.gridAutoRows = Math.round(w) + 'px';
   }
   function markChip(){
     var box = $('mpGrid'); if (!box) return;
@@ -507,7 +652,7 @@
   }
   (function(){
     var mp = document.getElementById('mapPick');
-    document.getElementById('btnMaps').addEventListener('click', function(){ mp.classList.toggle('on'); });
+    document.getElementById('btnMaps').addEventListener('click', function(){ mp.classList.toggle('on'); setTimeout(sizeGrid, 30); });
     document.getElementById('mpClose').addEventListener('click', function(){ mp.classList.remove('on'); });
     mp.addEventListener('click', function(e){ if (e.target === mp) mp.classList.remove('on'); });
   })();
@@ -517,12 +662,15 @@
     var pick = pickByName(name) || (curMap ? null : catalog.maps[0]);
     if (!pick) return;
     if (curMap && curMap.id === pick.id) { if (auto) markChip(); return; }
+    if (!pick.hasTiles) { toast('该地图暂无精图'); return; }
     curMap = pick;
+    OFFLINE = {}; cacheChecked = false; $('dl').classList.remove('on');
     mapReady = false; tileCache = {}; LOADING = {};
     view.s = 0; hasCentered = false;
     $('mapName').textContent = pick.name;
     mapUrl = 'maps/' + pick.id + '/tiles/{z}/{x}/{y}.webp';
     markChip(); loadCal();
+    checkCache();
     probe();
   }
   function probe(){
@@ -573,10 +721,16 @@
     if (LOADING[k]) return null;
     LOADING[k] = 1;
     var im = new Image();
-    im.onload = function(){ delete LOADING[k]; tileCache[k] = im; };
+    im.onload = function(){ delete LOADING[k]; tileCache[k] = im; draw(); };
     im.onerror = function(){ delete LOADING[k]; tileCache[k] = im; };
-    im.src = url(z, x, y);
     tileCache[k] = im;
+    if (curMap && OFFLINE[curMap.id]) {
+      idbGet('t:' + curMap.id + ':' + k).then(function(b){
+        if (b) { im.src = URL.createObjectURL(b); } else { im.src = url(z, x, y); }
+      });
+    } else {
+      im.src = url(z, x, y);
+    }
     var keys = Object.keys(tileCache);
     if (keys.length > 300) { for (var i = 0; i < keys.length - 260; i++) delete tileCache[keys[i]]; }
     return null;
@@ -904,6 +1058,7 @@
     var gap = lastFrameAt ? Math.min(800, Math.max(200, t - lastFrameAt)) : 500;
     lastFrameAt = t; frameAt = t;
     setConn('live', '实时');
+    if (!cacheChecked) { cacheChecked = true; setTimeout(checkCache, 300); }
 
     if (d.map) {
       sessionStorage.setItem('vp_map', d.map);
@@ -1225,6 +1380,7 @@
   addEventListener('resize', function(){ if (curMap) loadCal(); });
 
   resize();
+  initCacheUI();
   setConn('', '未连接');
   requestAnimationFrame(draw);
 })();
