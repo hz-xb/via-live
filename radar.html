@@ -677,6 +677,7 @@
       clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 25
     });
     client.on('connect', function(){
+      manualMap = false; sessionStorage.removeItem('vp_map');   // V550：进连接就跟着程序报的地图走
       setConn('wait', '等待数据');
       client.subscribe(TOPIC + code, { qos: 0 });
       $('err').textContent = '';
