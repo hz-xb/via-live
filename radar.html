@@ -126,6 +126,64 @@
     z-index:70;padding:8px 14px;border-radius:10px;background:rgba(24,28,34,.95);border:1px solid var(--line);
     font-size:12.5px;color:var(--ink);opacity:0;pointer-events:none;transition:.2s}
   #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ================= V553 视觉重做 ================= */
+  :root{
+    --bg:#0C0F14; --panel:rgba(22,26,32,.92); --line:rgba(255,255,255,.075);
+    --ink:#EDF1F7; --ink-2:#98A2B0; --ink-3:#5C6675; --accent:#4E8DFF;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  #stage{background:radial-gradient(130% 90% at 50% -10%,#151A21 0%,#0C0F14 62%,#0A0D11 100%)}
+  #bar{background:linear-gradient(#0C0F14 70%,rgba(12,15,20,0));padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
+  #bar .logo{width:28px;height:28px;border-radius:9px;box-shadow:0 4px 14px rgba(78,141,255,.45)}
+  #bar h1{font-size:16.5px;font-weight:640;letter-spacing:.02em}
+  #bar .mapName{font-size:11.5px;color:var(--ink-2);background:rgba(255,255,255,.05);
+    padding:2px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.06)}
+  #bar .stat{gap:7px;font-size:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);
+    padding:3px 9px;border-radius:99px}
+  #chips{margin-top:12px;gap:7px;padding-bottom:8px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+  .chip{padding:6px 12px;border-radius:99px;font-size:11.5px;letter-spacing:.01em;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.05);transition:.18s}
+  .chip.on{background:rgba(78,141,255,.18);border-color:rgba(78,141,255,.6);color:#fff;
+    box-shadow:0 3px 12px rgba(78,141,255,.22)}
+  #tools{gap:10px;right:14px;top:calc(env(safe-area-inset-top,0px) + 116px)}
+  .tool{width:44px;height:44px;border-radius:14px;background:rgba(22,26,32,.72);
+    border:1px solid rgba(255,255,255,.075);box-shadow:0 6px 18px rgba(0,0,0,.35);color:#B9C2CF}
+  .tool.on{color:#fff;background:rgba(78,141,255,.22);border-color:rgba(78,141,255,.6);
+    box-shadow:0 6px 20px rgba(78,141,255,.28)}
+  #sheet{height:64%;max-height:64%;border-radius:24px 24px 0 0;background:rgba(16,19,24,.93);
+    border-top:1px solid rgba(255,255,255,.07);box-shadow:0 -16px 40px rgba(0,0,0,.42);transform:translateY(calc(100% - 96px))}
+  #sheet .grab{width:40px;height:4px;margin:9px auto 0;background:rgba(255,255,255,.14)}
+  #sheet .head{padding:12px 18px 6px;align-items:center}
+  #sheet .head h2{font-size:14.5px;font-weight:620;letter-spacing:.02em}
+  #sheet .head .n{font-size:11.5px;color:var(--ink-2)}
+  #sort{display:flex;gap:6px;margin-left:auto}
+  #sort button{padding:4px 10px;border-radius:99px;font-size:11px;color:var(--ink-2);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);transition:.16s}
+  #sort button.on{color:#fff;background:rgba(78,141,255,.2);border-color:rgba(78,141,255,.55)}
+  #rows{padding:4px 8px 16px}
+  .row{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;transition:background .16s}
+  .row:active{background:rgba(255,255,255,.05)}
+  .row+.row{border-top:1px solid rgba(255,255,255,.045)}
+  .row .ix{width:18px;font-size:11.5px;color:#4E5764;text-align:right}
+  .row .dm{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+  .row .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .row .nm{font-size:13.5px;font-weight:520;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .meta{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--ink-3)}
+  .row .bar{width:38px;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+  .row .bar i{display:block;height:100%;background:#43C97E;border-radius:2px}
+  .row .bar i.low{background:#E2596A}
+  .row .hp{font-size:10.5px;color:var(--ink-3);font-family:ui-monospace,Menlo,monospace}
+  .row .kills{font-size:13px;color:#DCE4F0;min-width:20px;text-align:right;font-family:ui-monospace,Menlo,monospace}
+  .row .tag{font-size:10px;color:#8B95A4;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.05)}
+  .card{border-radius:24px;background:rgba(22,26,32,.96);box-shadow:0 28px 70px rgba(0,0,0,.6)}
+  #cfg{top:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));right:14px;border-radius:18px;
+    background:rgba(18,21,26,.94);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  #cal{border-radius:18px;background:rgba(18,21,26,.95);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  #toast{border-radius:12px;background:rgba(24,28,34,.96);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+
 </style>
 </head>
 <body>
@@ -183,7 +241,9 @@
 
 <div id="sheet">
   <div class="grab"></div>
-  <div class="head"><h2>本局</h2><span class="n num" id="sheetCount">0 人</span><span class="hint">上滑查看</span></div>
+  <div class="head"><h2>本局</h2><span class="n num" id="sheetCount">0 人</span>
+    <div id="sort"><button data-s="kills" class="on">击杀</button><button data-s="dist">距离</button></div>
+  </div>
   <div id="rows"><div class="empty">等待数据</div></div>
 </div>
 
@@ -617,6 +677,13 @@
       ctx.strokeStyle = ring;
       ctx.beginPath(); ctx.arc(sx, sy, r + 1.3, 0, 6.2832); ctx.stroke();
       if (p.alive) drawCone(sx, sy, r, p.deg, 'rgba(248,249,252,.9)');
+      if (p.ping && t < p.ping) {
+        var ph = 1 - (p.ping - t) / 1600;
+        ctx.globalAlpha = (1 - ph) * 0.9;
+        ctx.beginPath(); ctx.arc(sx, sy, r + 5 + ph * 22, 0, 6.2832);
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.globalAlpha = fade;
+      }
       // 距离（圆内白字，位数多了自动缩小）
       var dstr = String(Math.max(0, Math.round(p.dist)));
       var fs = Math.max(6.4, Math.min(12, r * 1.0));
@@ -678,6 +745,12 @@
       if (!a || a.length < 8) return;
       var mp = worldToMap(a[6], a[7]); if (!mp) return;
       var key = String(a[1] || a[0] || '');
+      var hpv = (a.length > 9) ? a[9] : 100;
+      if (hpv != null && hpv <= 0.01) {        // 血量为 0：当场删掉，不留缓存淡出
+        if (playerMap[key]) { delete playerMap[key]; }
+        players = players.filter(function(q){ return q.key !== key; });
+        return;
+      }
       seen[key] = 1;
       var dist = (meX != null) ? Math.round(Math.sqrt(Math.pow(a[6] - meX, 2) + Math.pow(a[7] - meY, 2))) : 0;
       var p = playerMap[key];
@@ -703,7 +776,9 @@
       }
     });
     players = players.filter(function(p){
-      return seen[p.key] || (t - (p.lastSeen || t)) < 6000;
+      if (seen[p.key]) return true;
+      if (p.hp != null && p.hp <= 0.01) return false;
+      return (t - (p.lastSeen || t)) < 6000;
     });
     players.forEach(function(p){ if (!seen[p.key]) { p.alive = false; } else { p.lastSeen = t; } });
 
@@ -721,27 +796,61 @@
     });
     markers = newMarks; markMap = mm;
 
-    renderRows((d.p || []).map(function(a){
-      return { name: a[0] || '', team: a[2], kills: a[3] || 0, bot: !!a[4], alive: a[5] !== 0 };
+    renderRows((d.p || []).filter(function(a){ return !(a.length > 9 && a[9] != null && a[9] <= 0.01); }).map(function(a){
+      return { key: String(a[1] || a[0] || ''), name: a[0] || '', team: a[2], kills: a[3] || 0,
+               bot: !!a[4], alive: a[5] !== 0, hp: a.length > 9 ? a[9] : 100,
+               dist: (meX != null) ? Math.round(Math.sqrt(Math.pow(a[6] - meX, 2) + Math.pow(a[7] - meY, 2))) : null };
     }));
   }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var ROWS_CACHE = [];
+  var SORT = 'kills';
   function renderRows(list){
     $('sheetCount').textContent = list.length + ' 人';
     var box = $('rows');
     if (!list.length) { box.innerHTML = '<div class="empty">等待数据</div>'; return; }
-    var sorted = list.slice().sort(function(a,b){ return b.kills - a.kills; });
-    box.innerHTML = sorted.slice(0, 50).map(function(p, i){
-      var c = p.bot ? '#92A0B4' : teamColor(p.team);
-      return '<div class="row"><span class="ix num">' + (i+1) + '</span>' +
-        '<i class="dm" style="background:' + c + ';opacity:' + (p.alive ? 1 : .4) + '"></i>' +
-        '<span class="nm">' + esc(p.name || '未知') + '</span>' +
-        (p.bot ? '<span class="tag bot">人机</span>' : (p.team ? '<span class="tag num">' + p.team + '</span>' : '')) +
-        '<span class="kills num">' + p.kills + '</span></div>';
+    var sorted = list.slice().sort(function(a,b){
+      if (SORT === 'dist') return (a.dist || 0) - (b.dist || 0);
+      return (b.kills || 0) - (a.kills || 0) || (a.dist || 0) - (b.dist || 0);
+    });
+    ROWS_CACHE = sorted;
+    box.innerHTML = sorted.slice(0, 60).map(function(p, i){
+      var c = p.bot ? '#96A0AE' : teamColor(p.team);
+      var hp = Math.max(0, Math.min(100, p.hp == null ? 100 : p.hp));
+      return '<div class="row" data-key="' + esc(p.key || '') + '">' +
+        '<span class="ix num">' + (i+1) + '</span>' +
+        '<i class="dm" style="background:' + c + ';opacity:' + (p.alive ? 1 : .45) + '"></i>' +
+        '<span class="col"><span class="nm">' + esc(p.name || '未知') + '</span>' +
+          '<span class="meta"><span class="num">' + (p.dist == null ? '—' : p.dist + 'm') + '</span>' +
+          '<span class="bar"><i class="' + (hp < 35 ? 'low' : '') + '" style="width:' + hp + '%"></i></span>' +
+          '<span class="hp">' + Math.round(hp) + '</span>' +
+          (p.bot ? '<span class="tag">人机</span>' : '') +
+          '</span></span>' +
+        '<span class="kills">' + (p.kills || 0) + '</span></div>';
     }).join('');
   }
+  (function(){
+    var sortBox = document.getElementById('sort');
+    sortBox.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      SORT = b.getAttribute('data-s');
+      [].forEach.call(sortBox.children, function(x){ x.classList.toggle('on', x === b); });
+      renderRows(ROWS_CACHE);
+    });
+  })();
+  (function(){
+    document.getElementById('rows').addEventListener('click', function(e){
+      var row = e.target.closest('.row'); if (!row) return;
+      var key = row.getAttribute('data-key');
+      var p = playerMap[key]; if (!p) return;
+      var mp = renderPos(p);
+      follow = false; $('btnFollow').classList.remove('on');
+      centerOn(mp.x, mp.y, Math.max(view.s, minScale() * 3.2));
+      p.ping = now() + 1600;
+    });
+  })();
 
   /* ---------- 连接 ---------- */
   var pin = $('pin');
