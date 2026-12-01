@@ -3,234 +3,186 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>ViaPro · 对局数据台</title>
-<meta name="description" content="ViaPro 对局数据台：输入对局密码，实时查看本局真人／人机排行、淘汰王与营地战绩。" />
+<title>ViaPro 对局数据台</title>
+<meta name="theme-color" content="#F5F5F7" />
 <link rel="preconnect" href="https://unpkg.com" />
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
   :root{
-    --bg:#F5F5F7;
+    --bg:#F4F4F6;
     --card:#FFFFFF;
     --ink:#121316;
-    --ink-2:#54575E;
+    --ink-2:#55585F;
     --ink-3:#8A8F98;
-    --line:rgba(18,19,22,.08);
-    --line-strong:rgba(18,19,22,.14);
+    --line:rgba(18,19,22,.075);
     --accent:#2F6BFF;
     --accent-soft:rgba(47,107,255,.08);
     --good:#1F9D62;
     --warn:#C9812B;
     --bad:#C4483D;
-    --radius:18px;
-    --shadow:0 1px 2px rgba(18,19,22,.04), 0 8px 24px rgba(18,19,22,.05);
-    --shadow-lift:0 2px 6px rgba(18,19,22,.06), 0 18px 50px rgba(18,19,22,.10);
+    --r:18px;
+    --shadow:0 1px 2px rgba(18,19,22,.04), 0 10px 30px rgba(18,19,22,.055);
     --ease:cubic-bezier(.22,.61,.36,1);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(1200px 600px at 12% -8%, rgba(47,107,255,.10), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, rgba(255,255,255,.9), transparent 55%),
-      var(--bg);
+    background:radial-gradient(900px 480px at 50% -12%, rgba(47,107,255,.07), transparent 62%), var(--bg);
     color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",Inter,system-ui,sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
     min-height:100vh;
   }
-  a{color:inherit;text-decoration:none}
   .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 26px}
 
-  /* ---------- 顶栏 ---------- */
-  header.top{
-    position:sticky;top:0;z-index:40;
-    backdrop-filter:saturate(180%) blur(18px);
-    -webkit-backdrop-filter:saturate(180%) blur(18px);
-    background:rgba(245,245,247,.72);
-    border-bottom:1px solid var(--line);
-  }
-  .top-inner{display:flex;align-items:center;gap:16px;height:64px}
-  .brand{display:flex;align-items:center;gap:11px}
-  .mark{
-    width:30px;height:30px;border-radius:9px;
-    background:linear-gradient(160deg,#2F6BFF,#5E8BFF);
-    box-shadow:0 4px 14px rgba(47,107,255,.28);
-    display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:.04em;
-  }
-  .brand b{font-size:16.5px;letter-spacing:-.015em;white-space:nowrap}
-  .brand span{font-size:12px;color:var(--ink-3);letter-spacing:.02em;white-space:nowrap}
-  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .pill{
-    display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;
-    background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);
-  }
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);transition:background .3s}
-  .dot.live{background:var(--good);box-shadow:0 0 0 4px rgba(31,157,98,.13)}
+  header.top{position:sticky;top:0;z-index:40;background:rgba(244,244,246,.78);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line)}
+  .top-inner{display:flex;align-items:center;gap:14px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(160deg,#2F6BFF,#5C89FF);
+    box-shadow:0 3px 12px rgba(47,107,255,.26);display:grid;place-items:center;color:#fff;
+    font-weight:700;font-size:12.5px;letter-spacing:.03em;flex:none}
+  .brand b{font-size:16px;letter-spacing:-.015em;white-space:nowrap}
+  .brand i{font-style:normal;font-size:12.5px;color:var(--ink-3);margin-left:2px;white-space:nowrap;
+    padding-left:10px;border-left:1px solid var(--line)}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:7px;height:29px;padding:0 11px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ink-3);transition:background .3s}
+  .dot.live{background:var(--good);box-shadow:0 0 0 4px rgba(31,157,98,.12)}
   .dot.wait{background:var(--warn)}
   .dot.off{background:var(--bad)}
 
-  /* ---------- 首屏 ---------- */
-  .hero{padding:72px 0 26px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-  h1{margin:0;font-size:46px;line-height:1.08;letter-spacing:-.035em;font-weight:700}
-  h1 em{font-style:normal;color:var(--accent)}
-  .lead{margin:16px 0 0;color:var(--ink-2);font-size:15.5px;line-height:1.75;max-width:520px}
-  .badges{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
-  .badge{
-    font-size:12px;color:var(--ink-2);background:rgba(255,255,255,.8);
-    border:1px solid var(--line);border-radius:9px;padding:6px 10px;
-  }
+  .hero{padding:52px 0 0}
+  .connect{max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:24px 24px 20px;margin:0 auto}
+  .connect .lbl{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+  .connect .lbl b{font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .connect .lbl span{font-size:12px;color:var(--ink-3)}
+  .field{display:flex;align-items:center;gap:10px;height:60px;padding:0 16px;border-radius:14px;
+    background:#F7F7F9;border:1px solid var(--line);transition:border-color .2s var(--ease),background .2s,box-shadow .2s}
+  .field:focus-within{border-color:rgba(47,107,255,.42);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+  .field input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:20px;letter-spacing:.3em;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;color:var(--ink)}
+  .field input::placeholder{letter-spacing:.02em;font-size:13.5px;color:var(--ink-3);font-family:inherit;text-transform:none}
+  button.primary{width:100%;height:50px;margin-top:12px;border:0;border-radius:14px;cursor:pointer;
+    background:var(--ink);color:#fff;font-size:15px;font-weight:600;font-family:inherit;
+    transition:transform .18s var(--ease),box-shadow .18s,background .18s}
+  button.primary:hover{background:#000;box-shadow:0 10px 26px rgba(18,19,22,.16)}
+  button.primary:active{transform:scale(.986)}
+  button.primary:disabled{opacity:.4;cursor:default;box-shadow:none}
 
-  .connect{
-    background:var(--card);border:1px solid var(--line);border-radius:22px;
-    box-shadow:var(--shadow);padding:26px 26px 22px;
-  }
-  .connect h3{margin:0;font-size:15px;letter-spacing:.01em}
-  .connect p{margin:6px 0 18px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
-  .field{
-    display:flex;align-items:center;gap:10px;height:58px;padding:0 16px;border-radius:14px;
-    background:#F7F7F9;border:1px solid var(--line);transition:border-color .2s var(--ease),background .2s
-  }
-  .field:focus-within{border-color:rgba(47,107,255,.45);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
-  .field input{
-    flex:1;border:0;background:transparent;outline:0;font-size:19px;letter-spacing:.28em;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;color:var(--ink);
-    min-width:0;
-  }
-  .field input::placeholder{letter-spacing:.06em;font-family:inherit;font-size:14px;color:var(--ink-3);text-transform:none}
-  .field .key{color:var(--ink-3);font-size:12px}
-  button.primary{
-    width:100%;height:52px;margin-top:14px;border:0;border-radius:14px;cursor:pointer;
-    background:var(--ink);color:#fff;font-size:15.5px;font-weight:600;letter-spacing:.01em;
-    transition:transform .18s var(--ease),background .18s,box-shadow .18s;
-  }
-  button.primary:hover{background:#000;box-shadow:0 8px 24px rgba(18,19,22,.18)}
-  button.primary:active{transform:scale(.985)}
-  button.primary:disabled{opacity:.45;cursor:default;box-shadow:none}
-  .hint{margin-top:12px;font-size:12px;color:var(--ink-3);line-height:1.65}
-  .hint b{color:var(--ink-2);font-weight:600}
-
-  /* ---------- 对局头 ---------- */
-  .session{
-    display:none;margin:8px 0 22px;background:var(--card);border:1px solid var(--line);
-    border-radius:20px;box-shadow:var(--shadow);padding:18px 22px;
-  }
-  .session.on{display:block;animation:rise .5s var(--ease)}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  .session-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-  .session-main{display:flex;flex-direction:column;gap:4px}
-  .session-main .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase}
-  .session-main .v{font-size:19px;font-weight:650;letter-spacing:-.01em}
+  .session{display:none;margin:26px 0 16px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow);padding:15px 20px}
+  .session.on{display:block;animation:rise .45s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .session-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .session-main{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .session-main .k{font-size:11px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase}
+  .session-main .v{font-size:17px;font-weight:650;letter-spacing:.02em;font-family:ui-monospace,Menlo,monospace}
   .session-meta{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
   .meta{display:flex;flex-direction:column;gap:3px}
-  .meta .k{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
-  .meta .v{font-size:13.5px;font-weight:600}
+  .meta .k{font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+  .meta .v{font-size:13px;font-weight:600}
 
-  /* ---------- 统计卡 ---------- */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-  .stat{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
-  }
-  .stat .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
-  .stat .v{margin-top:8px;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-  .stat .v small{font-size:12.5px;font-weight:600;color:var(--ink-3);margin-left:5px;letter-spacing:0}
-  .stat .sub{margin-top:8px;font-size:12px;color:var(--ink-3)}
-  .stat.king{background:linear-gradient(165deg,#FFFFFF, #FBFAF6)}
-  .stat.king .v{color:#8A5A15}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:17px 17px 15px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+  .stat .v{margin-top:7px;font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.1}
+  .stat .sub{margin-top:7px;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat.king{background:linear-gradient(168deg,#FFFFFF,#FBF9F4)}
+  .stat.king .v{font-size:20px;color:#8A5A15;letter-spacing:-.02em}
 
-  /* ---------- 榜单 ---------- */
-  .panel{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);overflow:hidden;
-  }
-  .panel-head{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line)}
-  .panel-head h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em}
-  .tabs{margin-left:auto;display:flex;gap:4px;background:#F1F1F4;padding:3px;border-radius:999px}
-  .tab{
-    border:0;background:transparent;height:30px;padding:0 14px;border-radius:999px;cursor:pointer;
-    font-size:12.5px;color:var(--ink-2);font-family:inherit;transition:all .18s var(--ease);
-  }
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .panel-head h2{margin:0;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .tabs{margin-left:auto;display:flex;gap:3px;background:#F1F1F4;padding:3px;border-radius:999px}
+  .tab{border:0;background:transparent;height:29px;padding:0 13px;border-radius:999px;cursor:pointer;
+    font-size:12.5px;color:var(--ink-2);font-family:inherit;transition:all .18s var(--ease)}
   .tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
   .table-wrap{overflow:auto}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  thead th{
-    position:sticky;top:0;background:#FCFCFD;text-align:left;font-weight:600;color:var(--ink-3);
-    font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:11px 14px;border-bottom:1px solid var(--line);
-    white-space:nowrap;
-  }
-  tbody td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+  thead th{background:#FCFCFD;text-align:left;font-weight:600;color:var(--ink-3);font-size:11px;
+    letter-spacing:.07em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
   tbody tr{cursor:pointer;transition:background .15s}
   tbody tr:hover{background:#FAFAFC}
   tbody tr:last-child td{border-bottom:0}
   td.name{color:var(--ink);font-weight:600}
-  .rk{
-    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;
-    background:#F2F2F5;color:var(--ink-2);font-size:12px;font-weight:700
-  }
-  .rk.g1{background:#FFF4DA;color:#8A5A15}
-  .rk.g2{background:#F2F4F7;color:#4C5A70}
-  .rk.g3{background:#FBEDE8;color:#8A4A32}
+  .rk{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#F2F2F5;
+    color:var(--ink-2);font-size:11.5px;font-weight:700}
+  .rk.g1{background:#FFF3D6;color:#8A5A15}
+  .rk.g2{background:#F1F3F7;color:#4C5A70}
+  .rk.g3{background:#FAEDE7;color:#8A4A32}
   .kill{color:var(--ink);font-weight:650}
-  .tag{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em}
+  .uid{color:var(--ink-3);font-size:12px;font-family:ui-monospace,Menlo,monospace}
+  .rank{font-size:12.5px;color:var(--ink-2)}
+  .rank.pending{color:#B4B8BF}
+  .score{font-size:12.5px;color:var(--ink-3)}
+  .tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:11px;
+    font-weight:600;letter-spacing:.02em}
   .tag.bot{background:#F3F3F6;color:var(--ink-3)}
   .tag.real{background:rgba(47,107,255,.08);color:#2A59D0}
   .tag.dead{background:#F7F0EF;color:#A65347}
   .team{color:var(--ink-3);font-size:12px}
-  .empty{padding:56px 20px;text-align:center;color:var(--ink-3);font-size:13.5px;line-height:1.8}
-  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+  .empty{padding:48px 20px;text-align:center;color:var(--ink-3);font-size:13px}
+  .empty b{display:block;color:var(--ink-2);font-size:13.5px;font-weight:600;margin-bottom:4px}
 
-  /* ---------- 队伍卡 ---------- */
-  .teams{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-  .teamcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow)}
-  .teamcard .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
-  .teamcard .h span{margin-left:auto;color:var(--ink-3);font-size:12px;font-weight:600}
-  .teamcard ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .teams{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:12px}
+  .teamcard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 15px;box-shadow:var(--shadow)}
+  .teamcard .h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650}
+  .teamcard .h span{margin-left:auto;color:var(--ink-3);font-size:11.5px;font-weight:600}
+  .teamcard ul{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
   .teamcard li{display:flex;gap:8px;font-size:12.5px;color:var(--ink-2)}
   .teamcard li b{font-weight:600;color:var(--ink);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .teamcard li em{margin-left:auto;font-style:normal;color:var(--ink-3)}
 
-  /* ---------- 详情抽屉 ---------- */
-  .scrim{
-    position:fixed;inset:0;background:rgba(18,19,22,.28);backdrop-filter:blur(3px);
-    opacity:0;pointer-events:none;transition:opacity .28s var(--ease);z-index:60;
-  }
+  .scrim{position:fixed;inset:0;background:rgba(18,19,22,.26);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .26s var(--ease);z-index:60}
   .scrim.on{opacity:1;pointer-events:auto}
-  .drawer{
-    position:fixed;right:0;top:0;bottom:0;width:min(430px,100%);background:#fff;z-index:61;
-    transform:translateX(102%);transition:transform .38s var(--ease);
-    box-shadow:-20px 0 60px rgba(18,19,22,.16);display:flex;flex-direction:column;
-  }
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:#fff;z-index:61;
+    transform:translateX(102%);transition:transform .36s var(--ease);
+    box-shadow:-18px 0 56px rgba(18,19,22,.16);display:flex;flex-direction:column}
   .drawer.on{transform:none}
-  .drawer-head{padding:22px 24px 18px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:14px}
-  .avatar{
-    width:44px;height:44px;border-radius:13px;background:linear-gradient(160deg,#EEF2FF,#DCE6FF);
-    display:grid;place-items:center;font-weight:700;color:#2A59D0;font-size:16px;flex:none;
-  }
-  .drawer-head .nm{font-size:17px;font-weight:650;letter-spacing:-.01em;word-break:break-all}
-  .drawer-head .id{font-size:12px;color:var(--ink-3);margin-top:3px;font-family:ui-monospace,Menlo,monospace}
-  .close{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-2);font-size:15px}
-  .drawer-body{padding:20px 24px 28px;overflow:auto}
-  .drawer-body h4{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-  .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-bottom:22px}
-  .kv .item{display:flex;flex-direction:column;gap:4px}
-  .kv .k{font-size:11.5px;color:var(--ink-3)}
-  .kv .v{font-size:14.5px;font-weight:600;color:var(--ink)}
-  .loadline{font-size:12.5px;color:var(--ink-3);padding:12px 14px;background:#F7F7F9;border-radius:12px;line-height:1.6}
-  .footnote{margin:34px 0 46px;color:var(--ink-3);font-size:12px;line-height:1.9;text-align:center}
-  .footnote b{color:var(--ink-2)}
+  .drawer-head{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+  .avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(160deg,#EEF2FF,#DCE6FF);
+    display:grid;place-items:center;font-weight:700;color:#2A59D0;font-size:15px;flex:none;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .drawer-head .nm{font-size:16px;font-weight:650;letter-spacing:-.01em;word-break:break-all}
+  .drawer-head .id{font-size:11.5px;color:var(--ink-3);margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+  .close{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    cursor:pointer;color:var(--ink-2);font-size:14px;flex:none}
+  .drawer-body{padding:18px 22px 26px;overflow:auto}
+  .drawer-body h4{margin:0 0 9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:11px 16px;margin-bottom:20px}
+  .kv .item{display:flex;flex-direction:column;gap:3px}
+  .kv .k{font-size:11px;color:var(--ink-3)}
+  .kv .v{font-size:14px;font-weight:600;color:var(--ink)}
+  .loadline{font-size:12.5px;color:var(--ink-3);padding:11px 13px;background:#F7F7F9;border-radius:11px;line-height:1.6}
+  .season{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3);margin-bottom:12px}
+
   @media (max-width:720px){
-    .brand span{display:none}
+    .brand i{display:none}
     .brand b{font-size:15px}
-    .top-inner{gap:10px}
-    .top-right .pill:last-of-type{display:none}
-  }
-  @media (max-width:980px){
-    .hero{grid-template-columns:1fr;padding-top:44px;gap:30px}
-    h1{font-size:34px}
-    .stats{grid-template-columns:1fr 1fr}
-    .wrap{padding:0 18px}
+    .top-inner{gap:9px;height:58px}
+    .top-right .pill.clock{display:none}
+    .wrap{padding:0 14px}
+    .hero{padding-top:26px}
+    .connect{padding:18px 16px 16px;border-radius:18px}
+    .field{height:54px}
+    .field input{font-size:17px;letter-spacing:.22em}
+    .session{margin-top:14px;padding:12px 14px}
+    .stats{grid-template-columns:1fr 1fr;gap:9px}
+    .stat{padding:14px 14px 12px}
+    .stat .v{font-size:24px}
+    .stat.king .v{font-size:17px}
+    tbody td,thead th{padding:10px 11px}
+    table{font-size:13px}
+    .uid{display:none}
+    .drawer{width:100%}
   }
 </style>
 </head>
@@ -239,59 +191,42 @@
   <div class="wrap top-inner">
     <div class="brand">
       <div class="mark">V</div>
-      <div><b>ViaPro 对局数据台</b><br><span>Live Match Console</span></div>
+      <b>ViaPro</b><i>对局数据台</i>
     </div>
     <div class="top-right">
       <div class="pill"><span class="dot" id="connDot"></span><span id="connText">未连接</span></div>
-      <div class="pill num" id="clockPill" style="display:none">00:00</div>
+      <div class="pill clock num" id="clockPill" style="display:none">00:00</div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <div>
-      <h1>把这一局<br><em>看透</em>，不用切画面。</h1>
-      <p class="lead">输入程序里生成的对局密码，实时接收本局数据：真人／人机分开排，淘汰王、队伍击杀、营地段位与战绩，全部在一张台面上。</p>
-      <div class="badges">
-        <div class="badge">实时推送 · 0.5s</div>
-        <div class="badge">真人 / 人机分离</div>
-        <div class="badge">营地段位战绩</div>
-        <div class="badge">无需登录</div>
-      </div>
-    </div>
-
-    <div class="connect">
-      <h3>连接本局</h3>
-      <p>密码在程序「绘制界面 → 局外信息」开启后显示，每局随机生成。</p>
+    <div class="connect" id="connectCard">
+      <div class="lbl"><b>对局密码</b><span id="codeHint">8 位</span></div>
       <div class="field">
-        <span class="key">⌘</span>
-        <input id="codeInput" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="输入 8 位对局密码" />
+        <span style="color:#B4B8BF;font-size:12px">⌘</span>
+        <input id="codeInput" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="输入密码" />
       </div>
-      <button class="primary" id="connectBtn">连接对局</button>
-      <div class="hint">数据经公共 Broker 中转，只做本局展示；结束对局后密码自动失效。<br><b>提示</b>：密码区分大小写，直接复制粘贴最稳。</div>
+      <button class="primary" id="connectBtn" disabled>连接对局</button>
     </div>
   </section>
 
   <section class="session" id="session">
     <div class="session-row">
-      <div class="session-main">
-        <div class="k">对局</div>
-        <div class="v num" id="matchId">—</div>
-      </div>
+      <div class="session-main"><span class="k">对局</span><span class="v" id="matchId">—</span></div>
       <div class="session-meta">
-        <div class="meta"><span class="k">最后更新</span><span class="v num" id="lastUpdate">—</span></div>
-        <div class="meta"><span class="k">帧序号</span><span class="v num" id="seqNo">—</span></div>
-        <div class="meta"><span class="k">来源</span><span class="v" id="srcInfo">ViaPro</span></div>
+        <div class="meta"><span class="k">更新</span><span class="v num" id="lastUpdate">—</span></div>
+        <div class="meta"><span class="k">帧</span><span class="v num" id="seqNo">—</span></div>
       </div>
     </div>
   </section>
 
   <section class="stats" id="stats" style="display:none">
     <div class="stat"><div class="k">场上人数</div><div class="v num" id="stTotal">0</div><div class="sub" id="stTotalSub">真人 0 · 人机 0</div></div>
-    <div class="stat"><div class="k">本局总击杀</div><div class="v num" id="stKills">0</div><div class="sub">按当前已加载玩家统计</div></div>
-    <div class="stat"><div class="k">真人最高击杀</div><div class="v num" id="stTop">0</div><div class="sub" id="stTopSub">—</div></div>
-    <div class="stat king"><div class="k">淘汰王</div><div class="v" id="stKing" style="font-size:20px;letter-spacing:-.02em">—</div><div class="sub num" id="stKingSub">—</div></div>
+    <div class="stat"><div class="k">总击杀</div><div class="v num" id="stKills">0</div><div class="sub" id="stKillsSub">真人 0 · 人机 0</div></div>
+    <div class="stat"><div class="k">真人最高</div><div class="v num" id="stTop">0</div><div class="sub" id="stTopSub">—</div></div>
+    <div class="stat king"><div class="k">淘汰王</div><div class="v" id="stKing">—</div><div class="sub num" id="stKingSub">—</div></div>
   </section>
 
   <section class="panel" id="panel" style="display:none">
@@ -306,221 +241,327 @@
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th style="width:56px">#</th><th>玩家</th><th>UID</th><th>队伍</th><th style="width:78px">击杀</th><th>段位</th><th style="width:96px">类型</th>
+          <th style="width:50px">#</th><th>玩家</th><th>UID</th><th style="width:64px">队</th>
+          <th style="width:68px">击杀</th><th style="width:112px">段位</th><th style="width:76px">段位分</th><th style="width:86px">类型</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
-      <div class="empty" id="empty"><b>等待本局数据</b>程序端开启后，这里会实时出现人。</div>
+      <div class="empty" id="empty"><b>等待本局数据</b>程序端开启后自动出现</div>
     </div>
   </section>
 
   <section class="teams" id="teams" style="display:none"></section>
-  <div class="footnote"><b>ViaPro 对局数据台</b> · 数据由本机直传，经公共 Broker 中转，不做云端存储<br>对局结束后密码失效，页面数据仅保留在本地浏览器中</div>
 </main>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
     <div class="avatar" id="dAvatar">V</div>
-    <div>
+    <div style="min-width:0">
       <div class="nm" id="dName">—</div>
       <div class="id" id="dUid">—</div>
     </div>
     <button class="close" id="dClose">✕</button>
   </div>
   <div class="drawer-body">
-    <h4>本局数据</h4>
+    <h4>本局</h4>
     <div class="kv">
       <div class="item"><span class="k">击杀</span><span class="v num" id="dKills">—</span></div>
       <div class="item"><span class="k">队伍</span><span class="v" id="dTeam">—</span></div>
       <div class="item"><span class="k">类型</span><span class="v" id="dType">—</span></div>
-      <div class="item"><span class="k">存活</span><span class="v" id="dAlive">—</span></div>
+      <div class="item"><span class="k">状态</span><span class="v" id="dAlive">—</span></div>
     </div>
-    <h4>营地战绩</h4>
-    <div id="dProfile"><div class="loadline">点击「查询营地」，从营地拉这名玩家的段位与战绩（需设备上营地已登录）。</div></div>
-    <button class="primary" id="dQuery" style="margin-top:16px;height:46px">查询营地</button>
+    <h4>营地</h4>
+    <div id="dProfile"><div class="loadline">读取中</div></div>
   </div>
 </aside>
 
 <script>
 (function(){
-  const TOPIC_BASE = 'viapro/m/';
-  let client = null, code = '', matchId = '', lastPayload = null, filter = 'real', seq = 0;
-  let startAt = 0, timer = null;
-  let profileCache = {}; // uid -> data
-  const $ = id => document.getElementById(id);
+  var TOPIC_BASE = 'viapro/m/';
+  var GP = {
+    open: 'CBADE02B4C238657C0C2E2A6D2DD0987',
+    token: 'j4WZDdeN',
+    uid: '1071926059'
+  };
+  var client = null, code = '', filter = 'real', seq = 0, startAt = 0, timer = null;
+  var lastPayload = null, current = null;
+  var cache = {};
+  var queue = [], running = 0, MAX_PAR = 2;
+  var $ = function(id){ return document.getElementById(id); };
 
   function setConn(state, text){
-    $('connDot').className = 'dot ' + (state === 'live' ? 'live' : state === 'wait' ? 'wait' : state === 'off' ? 'off' : '');
+    $('connDot').className = 'dot ' + (state || '');
     $('connText').textContent = text;
   }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function normalize(s){ return (s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
-  function normalize(s){ return (s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,''); }
+  /* ---------------- 营地直查（浏览器内完成，不回传程序） ---------------- */
+  function gpParams(extra){
+    var o = {
+      openId: GP.open, gameOpenId: GP.open, userId: GP.uid, token: GP.token,
+      seasonId: '0', roleId: '0', count: '5', gameId: '20004', cGameId: '20004', cCurrentGameId: '20004'
+    };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+  function gpPost(url, params){
+    var body = Object.keys(params).map(function(k){
+      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+    }).join('&');
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    }).then(function(r){ return r.json(); });
+  }
+  function pick(arr, key, val){
+    if (!arr) return null;
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i][key] === val) return arr[i];
+    return null;
+  }
+  function metrics(list){
+    var o = {};
+    (list || []).forEach(function(x){ if (x && x.k) o[x.k] = (x.v && (x.v.v != null ? x.v.v : x.v)) || ''; });
+    return o;
+  }
 
-  $('codeInput').addEventListener('input', e => {
+  function gpProfile(name){
+    var c = cache[name];
+    if (c && c.at && Date.now() - c.at < 30 * 60 * 1000) return Promise.resolve(c.data);
+    return gpPost('https://formal.api.gp.qq.com/search/getresultbytypev2',
+      gpParams({ keyword: name, type: 'comprehensive', page: '1' }))
+      .then(function(s){
+        var list = (s && s.data && s.data.user && s.data.user.list) || [];
+        var hit = null;
+        for (var i = 0; i < list.length; i++) { if (list[i].nickname === name) { hit = list[i]; break; } }
+        hit = hit || list[0];
+        if (!hit || !hit.userId) throw new Error('nf');
+        return gpPost('https://formal.api.gp.qq.com/game/rolecard3', gpParams({ friendUserId: hit.userId }));
+      })
+      .then(function(r){
+        var card = r && r.data && r.data.roleCard;
+        if (!card) throw new Error('card');
+        var recs = card.mainRecord || [];
+        var rec = pick(recs, 'mode', 103) || pick(recs, 'filter2', '四排') || recs[0] || {};
+        var pro = metrics(rec.pro), sub = metrics(rec.subPro);
+        var data = {
+          rank: rec.divName || card.roleJob || '',
+          score: rec.currentScore != null ? rec.currentScore : '',
+          next: rec.levelUpScore != null ? rec.levelUpScore : '',
+          matches: pro['场次'] || '', kd: pro['K/D'] || '', win: sub['胜率'] || '',
+          avgKill: sub['场均淘汰'] || '', avgDmg: sub['场均伤害'] || '',
+          area: card.roleArea || '', season: card.seasonName || '', level: card.level || '',
+          icon: card.roleIcon || ''
+        };
+        cache[name] = { at: Date.now(), data: data };
+        try { sessionStorage.setItem('vp_' + name, JSON.stringify(cache[name])); } catch (e) {}
+        return data;
+      });
+  }
+
+  (function restore(){
+    try {
+      for (var i = 0; i < sessionStorage.length; i++) {
+        var k = sessionStorage.key(i);
+        if (!k || k.indexOf('vp_') !== 0) continue;
+        var v = JSON.parse(sessionStorage.getItem(k));
+        if (v && v.data) cache[k.slice(3)] = v;
+      }
+    } catch (e) {}
+  })();
+
+  function pump(){
+    while (running < MAX_PAR && queue.length) {
+      var name = queue.shift();
+      if (!name || cache[name]) continue;
+      running++;
+      gpProfile(name).catch(function(){ cache[name] = { at: Date.now(), data: null }; })
+        .then(function(){ running--; setTimeout(pump, 180); });
+    }
+  }
+  function wantProfiles(players){
+    players.filter(function(p){ return !p.bot && p.name && !cache[p.name]; }).slice(0, 40)
+      .forEach(function(p){ if (queue.indexOf(p.name) < 0) queue.push(p.name); });
+    if (queue.length) setTimeout(pump, 60);
+  }
+
+  /* ---------------- 连接 ---------------- */
+  $('codeInput').addEventListener('input', function(e){
     e.target.value = normalize(e.target.value);
     $('connectBtn').disabled = e.target.value.length < 6;
   });
+  $('connectBtn').addEventListener('click', connect);
+  $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !$('connectBtn').disabled) connect(); });
 
   function connect(){
-    const c = normalize($('codeInput').value);
-    if(!c) return;
-    if(client){ try{ client.end(true); }catch(e){} client = null; }
-    code = c; setConn('wait', '连接中…');
+    var c = normalize($('codeInput').value);
+    if (!c) return;
+    if (client) { try { client.end(true); } catch (e) {} client = null; }
+    code = c; setConn('wait', '连接中');
     $('connectBtn').disabled = true;
     client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-      clientId: 'vialive_' + Math.random().toString(36).slice(2,10),
-      clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30
+      clientId: 'vialive_' + Math.random().toString(36).slice(2, 10),
+      clean: true, reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 25
     });
-    client.on('connect', () => {
-      setConn('wait', '等待本局数据');
-      client.subscribe(TOPIC_BASE + code, {qos:0});
-      client.subscribe(TOPIC_BASE + code + '/prof', {qos:0});
-      startAt = Date.now(); $('clockPill').style.display = '';
-      if(timer) clearInterval(timer);
+    client.on('connect', function(){
+      setConn('wait', '等待数据');
+      client.subscribe(TOPIC_BASE + code, { qos: 0 });
+      startAt = Date.now();
+      $('clockPill').style.display = '';
+      if (timer) clearInterval(timer);
       timer = setInterval(tickClock, 1000);
       $('session').classList.add('on');
       $('stats').style.display = '';
       $('panel').style.display = '';
+      $('connectCard').style.display = 'none';
     });
-    client.on('message', (topic, payload) => {
-      if(topic.endsWith('/prof')){ onProfile(payload); return; }
-      let data; try{ data = JSON.parse(payload.toString()); }catch(e){ return; }
-      if(data && data.m) matchId = data.m;
-      lastPayload = data;
-      render(data);
+    client.on('message', function(topic, payload){
+      if (topic.indexOf(TOPIC_BASE + code) !== 0) return;
+      var d; try { d = JSON.parse(payload.toString()); } catch (e) { return; }
+      lastPayload = d; render(d);
     });
-    client.on('error', () => setConn('off','连接失败'));
-    client.on('close', () => setConn('off','已断开'));
+    client.on('error', function(){ setConn('off', '连接失败'); });
+    client.on('close', function(){ setConn('off', '已断开'); $('connectBtn').disabled = false; });
   }
-
-  $('connectBtn').onclick = connect;
-  $('codeInput').addEventListener('keydown', e => { if(e.key === 'Enter') connect(); });
 
   function tickClock(){
-    if(!startAt) return;
-    const t = Math.floor((Date.now()-startAt)/1000);
-    $('clockPill').textContent = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0');
+    if (!startAt) return;
+    var t = Math.floor((Date.now() - startAt) / 1000);
+    $('clockPill').textContent = ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2);
   }
 
+  /* ---------------- 渲染 ---------------- */
   function render(d){
-    setConn('live','实时接收');
+    setConn('live', '实时');
     $('matchId').textContent = d.m || '—';
-    $('lastUpdate').textContent = new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if(typeof d.s === 'number'){ seq = d.s; $('seqNo').textContent = d.s; }
-    const players = (d.p || []).map(p => ({
-      name: p.n || '未知', uid: p.u || '', team: p.t || 0, kills: p.k || 0,
-      bot: !!p.b, alive: p.a !== false, prof: p.r || null
-    }));
+    if (typeof d.s === 'number') { seq = d.s; $('seqNo').textContent = d.s; }
+    $('lastUpdate').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 
-    const real = players.filter(p => !p.bot), bots = players.filter(p => p.bot);
-    const totalKills = players.reduce((a,p)=>a+p.kills,0);
-    const topReal = real.slice().sort((a,b)=>b.kills-a.kills)[0];
-    const king = players.slice().sort((a,b)=>b.kills-a.kills)[0];
+    var players = (d.p || []).map(function(p){
+      return { name: p.n || '未知', uid: p.u || '', team: p.t || 0, kills: p.k || 0,
+               bot: !!p.b, alive: p.a !== false };
+    });
+    var real = players.filter(function(p){ return !p.bot; });
+    var bots = players.filter(function(p){ return p.bot; });
+    var realKills = real.reduce(function(a, p){ return a + p.kills; }, 0);
+    var botKills = bots.reduce(function(a, p){ return a + p.kills; }, 0);
+    var topReal = real.slice().sort(function(a, b){ return b.kills - a.kills; })[0];
+    var king = players.slice().sort(function(a, b){ return b.kills - a.kills; })[0];
 
     $('stTotal').textContent = players.length;
-    $('stTotalSub').textContent = `真人 ${real.length} · 人机 ${bots.length}`;
-    $('stKills').textContent = totalKills;
+    $('stTotalSub').textContent = '真人 ' + real.length + ' · 人机 ' + bots.length;
+    $('stKills').textContent = realKills + botKills;
+    $('stKillsSub').textContent = '真人 ' + realKills + ' · 人机 ' + botKills;
     $('stTop').textContent = topReal ? topReal.kills : 0;
     $('stTopSub').textContent = topReal ? topReal.name : '—';
     $('stKing').textContent = king ? king.name : '—';
-    $('stKingSub').textContent = king ? `${king.kills} 击杀 · 队 ${king.team}` : '—';
+    $('stKingSub').textContent = king ? (king.kills + ' 杀 · ' + (king.bot ? '人机' : '真人')) : '—';
 
     renderTable(players);
     renderTeams(players);
+    wantProfiles(players);
   }
 
   function renderTable(players){
-    const total = players.length;
-    if(!total){
-      $('empty').style.display='block';
-      $('empty').innerHTML='<b>本局还没有可读玩家</b>300 米内暂时没扫到已加载的人，或本局刚开局。数据一到会自动出现。';
-    }
-    const list = (filter === 'all' ? players : players.filter(p => filter === 'bot' ? p.bot : !p.bot))
-      .slice().sort((a,b)=> b.kills - a.kills || a.name.localeCompare(b.name));
-    const tb = $('tbody'); tb.innerHTML = '';
-    $('empty').style.display = list.length ? 'none' : 'block';
-    if(!list.length && total) $('empty').innerHTML='<b>这个分类暂时没人</b>切到「全部」看看，人机/真人的判定会随数据刷新。';
-    list.forEach((p, i) => {
-      const tr = document.createElement('tr');
-      const rkCls = i===0?'g1':i===1?'g2':i===2?'g3':'';
-      const prof = p.prof || profileCache[p.uid] || null;
-      tr.innerHTML = `
-        <td><span class="rk ${rkCls} num">${i+1}</span></td>
-        <td class="name">${esc(p.name)}</td>
-        <td class="num" style="color:var(--ink-3);font-size:12.5px">${esc(p.uid || '—')}</td>
-        <td class="team">队 ${p.team || '—'}</td>
-        <td class="kill num">${p.kills}</td>
-        <td style="font-size:12.5px">${prof ? esc(prof.rank || '—') : '<span style="color:var(--ink-3)">未查询</span>'}</td>
-        <td>${p.bot ? '<span class="tag bot">人机</span>' : '<span class="tag real">真人</span>'}${p.alive ? '' : ' <span class="tag dead">已淘汰</span>'}</td>`;
-      tr.onclick = () => openDrawer(p, prof);
+    var list = (filter === 'all' ? players : players.filter(function(p){ return filter === 'bot' ? p.bot : !p.bot; }))
+      .slice().sort(function(a, b){ return b.kills - a.kills || a.name.localeCompare(b.name); });
+    var tb = $('tbody'); tb.innerHTML = '';
+    $('empty').style.display = (list.length || players.length) ? (list.length ? 'none' : 'block') : 'block';
+    if (!list.length && players.length) $('empty').innerHTML = '<b>这个分类暂时没人</b>';
+    else if (!players.length) $('empty').innerHTML = '<b>等待本局数据</b>程序端开启后自动出现';
+
+    list.forEach(function(p, i){
+      var tr = document.createElement('tr');
+      var prof = cache[p.name] && cache[p.name].data;
+      var rkCls = i === 0 ? 'g1' : i === 1 ? 'g2' : i === 2 ? 'g3' : '';
+      tr.innerHTML =
+        '<td><span class="rk ' + rkCls + ' num">' + (i + 1) + '</span></td>' +
+        '<td class="name">' + esc(p.name) + '</td>' +
+        '<td class="uid">' + esc(p.uid || '—') + '</td>' +
+        '<td class="team">' + (p.team ? '队 ' + p.team : '—') + '</td>' +
+        '<td class="kill num">' + p.kills + '</td>' +
+        '<td class="rank' + (prof ? '' : ' pending') + '">' + (p.bot ? '<span style="color:#B4B8BF">—</span>' : (prof ? esc(prof.rank || '—') : '读取中')) + '</td>' +
+        '<td class="score num">' + (prof && prof.score !== '' ? esc(prof.score) : '—') + '</td>' +
+        '<td>' + (p.bot ? '<span class="tag bot">人机</span>' : '<span class="tag real">真人</span>') +
+        (p.alive ? '' : ' <span class="tag dead">淘汰</span>') + '</td>';
+      tr.onclick = function(){ openDrawer(p, prof); };
       tb.appendChild(tr);
     });
   }
 
   function renderTeams(players){
-    const box = $('teams');
-    const teams = {};
-    players.forEach(p => { (teams[p.team || 0] = teams[p.team || 0] || []).push(p); });
-    const rows = Object.entries(teams).map(([t, ps]) => ({t, ps, k: ps.reduce((a,p)=>a+p.kills,0)}))
-      .sort((a,b)=> b.k - a.k);
-    if(!rows.length){ box.style.display='none'; return; }
+    var box = $('teams'), teams = {};
+    players.forEach(function(p){ (teams[p.team || 0] = teams[p.team || 0] || []).push(p); });
+    var rows = Object.keys(teams).map(function(t){
+      var ps = teams[t];
+      return { t: t, ps: ps, k: ps.reduce(function(a, p){ return a + p.kills; }, 0) };
+    }).sort(function(a, b){ return b.k - a.k; });
+    if (!rows.length) { box.style.display = 'none'; return; }
     box.style.display = '';
-    box.innerHTML = rows.slice(0,12).map(r => `
-      <div class="teamcard">
-        <div class="h">队伍 ${r.t || '—'}<span class="num">${r.k} 击杀</span></div>
-        <ul>${r.ps.sort((a,b)=>b.kills-a.kills).slice(0,5).map(p=>`<li><b>${esc(p.name)}</b><em class="num">${p.kills}</em></li>`).join('')}</ul>
-      </div>`).join('');
+    box.innerHTML = rows.slice(0, 12).map(function(r){
+      return '<div class="teamcard"><div class="h">队伍 ' + (r.t || '—') + '<span class="num">' + r.k + ' 杀</span></div><ul>' +
+        r.ps.sort(function(a, b){ return b.kills - a.kills; }).slice(0, 5)
+          .map(function(p){ return '<li><b>' + esc(p.name) + '</b><em class="num">' + p.kills + '</em></li>'; }).join('') +
+        '</ul></div>';
+    }).join('');
   }
 
-  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-  // 详情
-  let current = null;
+  /* ---------------- 详情 ---------------- */
   function openDrawer(p, prof){
     current = p;
     $('dName').textContent = p.name;
     $('dUid').textContent = p.uid || 'UID 未读取';
-    $('dAvatar').textContent = (p.name || 'V').slice(0,1).toUpperCase();
     $('dKills').textContent = p.kills;
-    $('dTeam').textContent = p.team || '—';
+    $('dTeam').textContent = p.team ? '队 ' + p.team : '—';
     $('dType').textContent = p.bot ? '人机' : '真人';
     $('dAlive').textContent = p.alive ? '存活' : '已淘汰';
-    showProfile(prof);
+    $('dAvatar').innerHTML = (prof && prof.icon) ? '<img src="' + esc(prof.icon) + '" alt="">' : esc((p.name || 'V').slice(0, 1).toUpperCase());
     $('scrim').classList.add('on'); $('drawer').classList.add('on');
+    showProfile(p, prof);
   }
   function closeDrawer(){ $('scrim').classList.remove('on'); $('drawer').classList.remove('on'); }
   $('scrim').onclick = closeDrawer; $('dClose').onclick = closeDrawer;
 
-  function showProfile(prof){
-    const box = $('dProfile');
-    if(!prof){ box.innerHTML = '<div class="loadline">还没有这名玩家的营地数据，点下面的按钮现拉一次。</div>'; return; }
-    box.innerHTML = `
-      <div class="kv" style="margin-bottom:0">
-        <div class="item"><span class="k">段位</span><span class="v">${esc(prof.rank||'—')}</span></div>
-        <div class="item"><span class="k">场次</span><span class="v num">${esc(prof.matches||'—')}</span></div>
-        <div class="item"><span class="k">KD</span><span class="v num">${esc(prof.kd||'—')}</span></div>
-        <div class="item"><span class="k">胜率</span><span class="v num">${esc(prof.win||'—')}</span></div>
-        <div class="item"><span class="k">场均淘汰</span><span class="v num">${esc(prof.avgKill||'—')}</span></div>
-        <div class="item"><span class="k">场均伤害</span><span class="v num">${esc(prof.avgDmg||'—')}</span></div>
-      </div>`;
+  function showProfile(p, prof){
+    var box = $('dProfile');
+    if (p.bot) { box.innerHTML = '<div class="loadline">人机无营地档案</div>'; return; }
+    if (!prof) {
+      box.innerHTML = '<div class="loadline">读取中</div>';
+      gpProfile(p.name).then(function(d){
+        if (current && current.name === p.name) { prof = d; showProfile(p, d); }
+        if (lastPayload) render(lastPayload);
+      }).catch(function(){
+        if (current && current.name === p.name) box.innerHTML = '<div class="loadline">营地没有这名玩家</div>';
+      });
+      return;
+    }
+    $('dAvatar').innerHTML = prof.icon ? '<img src="' + esc(prof.icon) + '" alt="">' : esc((p.name || 'V').slice(0, 1).toUpperCase());
+    box.innerHTML =
+      '<div class="season">' + esc(prof.season || '') + (prof.area ? ' · ' + esc(prof.area) : '') +
+        (prof.level ? ' · Lv.' + esc(prof.level) : '') + '</div>' +
+      '<div class="kv" style="margin-bottom:0">' +
+        '<div class="item"><span class="k">段位</span><span class="v">' + esc(prof.rank || '—') + '</span></div>' +
+        '<div class="item"><span class="k">段位分</span><span class="v num">' + (prof.score !== '' ? esc(prof.score) : '—') + '</span></div>' +
+        '<div class="item"><span class="k">场次</span><span class="v num">' + esc(prof.matches || '—') + '</span></div>' +
+        '<div class="item"><span class="k">K/D</span><span class="v num">' + esc(prof.kd || '—') + '</span></div>' +
+        '<div class="item"><span class="k">胜率</span><span class="v num">' + esc(prof.win || '—') + '</span></div>' +
+        '<div class="item"><span class="k">场均淘汰</span><span class="v num">' + esc(prof.avgKill || '—') + '</span></div>' +
+        '<div class="item"><span class="k">场均伤害</span><span class="v num">' + esc(prof.avgDmg || '—') + '</span></div>' +
+      '</div>';
   }
 
-  $('dQuery').onclick = () => {
-    if(!current || !client) return;
-    if(!current.uid){ $('dProfile').innerHTML = '<div class="loadline">这名玩家 UID 没读到，营地查不了。</div>'; return; }
-    if(current.bot){ $('dProfile').innerHTML = '<div class="loadline">人机不参与营地查询。</div>'; return; }
-    $('dProfile').innerHTML = '<div class="loadline">正在向程序请求营地数据…</div>';
-    client.publish(TOPIC_BASE + code + '/req', JSON.stringify({q:'prof', uid: current.uid, n: current.name}), {qos:0});
-  };
-
-  function onProfile(payload){
-    let d; try{ d = JSON.parse(payload.toString()); }catch(e){ return; }
-    if(!d || !d.uid) return;
-    profileCache[d.uid] = d;
-    if(current && current.uid === d.uid){ showProfile(d); }
-    if(lastPayload) render(lastPayload);
-  }
+  /* ---------------- 筛选 ---------------- */
+  var tabs = $('tabs');
+  tabs.addEventListener('click', function(e){
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    Array.prototype.forEach.call(tabs.querySelectorAll('.tab'), function(x){ x.classList.toggle('on', x === b); });
+    filter = b.getAttribute('data-f');
+    if (lastPayload) render(lastPayload);
+  });
 
   setConn('', '未连接');
 })();
