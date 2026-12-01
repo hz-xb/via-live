@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0B0D10">
-<title>雷达</title>
+<title>ViaPro网络雷达</title>
 <script>try{var __t=localStorage.getItem('vp_theme')||'light';document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <style>
   :root{
@@ -490,7 +490,7 @@
 
 <div id="gate">
   <div class="card">
-    <h3>雷达</h3>
+    <h3>ViaPro网络雷达</h3>
     <p>输入程序里显示的本局密码</p>
     <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
     <button id="go" disabled>进入</button>
@@ -758,7 +758,7 @@
   function probe(){
     var im = new Image();
     im.onload = function(){ mapReady = true; if (!hasCentered) fitView(); };
-    im.onerror = function(){ mapReady = true; fitView(); toast('地图缺块 ' + curMap.id); };
+    im.onerror = function(){ mapReady = true; fitView(); if (!$('gate').classList.contains('hide')) toast('地图缺块 ' + curMap.id); };
     im.src = 'maps/' + curMap.id + '/tiles/0/0/0.webp';
     tileCache['0/0/0'] = im;
   }
