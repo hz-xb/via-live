@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0B0D10">
 <title>雷达</title>
+<script>try{var __t=localStorage.getItem('vp_theme')||'light';document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <style>
   :root{
     --bg:#0B0D10; --panel:#14171C; --line:rgba(255,255,255,.09);
@@ -184,6 +185,78 @@
   #cal{border-radius:18px;background:rgba(18,21,26,.95);box-shadow:0 12px 34px rgba(0,0,0,.5)}
   #toast{border-radius:12px;background:rgba(24,28,34,.96);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 
+
+  /* ================= V554 主题：两套，切换即换肤 ================= */
+  html[data-theme="light"]{
+    --bg:#EEF1F5; --panel:#FFFFFF; --line:rgba(17,24,39,.07);
+    --ink:#12161C; --ink-2:#5C6675; --ink-3:#8A94A3; --accent:#2F6BFF;
+  }
+  html[data-theme="light"] body{background:#EEF1F5}
+  html[data-theme="light"] #stage{background:#E9EDF3}
+  html[data-theme="light"] #bar{background:linear-gradient(#F6F8FB 72%,rgba(246,248,251,0))}
+  html[data-theme="light"] #bar h1{color:#10141A}
+  html[data-theme="light"] #bar .mapName{background:#FFFFFF;border-color:rgba(17,24,39,.08);color:#525C6B;
+    box-shadow:0 1px 2px rgba(17,24,39,.04)}
+  html[data-theme="light"] #bar .stat{background:#FFFFFF;border-color:rgba(17,24,39,.08);color:#525C6B;
+    box-shadow:0 1px 2px rgba(17,24,39,.04)}
+  html[data-theme="light"] .chip{background:#FFFFFF;border-color:rgba(17,24,39,.07);color:#55606F;
+    box-shadow:0 1px 2px rgba(17,24,39,.04)}
+  html[data-theme="light"] .chip.on{background:var(--accent);border-color:transparent;color:#fff;
+    box-shadow:0 6px 16px rgba(47,107,255,.28)}
+  html[data-theme="light"] .tool{background:rgba(255,255,255,.9);border-color:rgba(17,24,39,.07);
+    color:#5A6472;box-shadow:0 8px 22px rgba(24,39,75,.12)}
+  html[data-theme="light"] .tool.on{background:var(--accent);border-color:transparent;color:#fff;
+    box-shadow:0 8px 22px rgba(47,107,255,.32)}
+  html[data-theme="light"] #sheet{background:rgba(255,255,255,.95);border-top-color:rgba(17,24,39,.07);
+    box-shadow:0 -18px 50px rgba(24,39,75,.16)}
+  html[data-theme="light"] #sheet .grab{background:rgba(17,24,39,.16)}
+  html[data-theme="light"] .row+.row{border-top-color:rgba(17,24,39,.055)}
+  html[data-theme="light"] .row:active{background:rgba(17,24,39,.04)}
+  html[data-theme="light"] .row .nm{color:#12161C}
+  html[data-theme="light"] .row .ix{color:#A3ACB9}
+  html[data-theme="light"] .row .meta{color:#8A94A3}
+  html[data-theme="light"] .row .hp{color:#76808F}
+  html[data-theme="light"] .row .bar{background:rgba(17,24,39,.09)}
+  html[data-theme="light"] .row .kills{color:#12161C}
+  html[data-theme="light"] .row .tag{background:rgba(17,24,39,.055);color:#7C8592}
+  html[data-theme="light"] #sort button{background:rgba(17,24,39,.045);border-color:rgba(17,24,39,.06);color:#6B7480}
+  html[data-theme="light"] #sort button.on{background:var(--accent);border-color:transparent;color:#fff;
+    box-shadow:0 4px 12px rgba(47,107,255,.26)}
+  html[data-theme="light"] .card{background:#FFFFFF;box-shadow:0 30px 80px rgba(24,39,75,.22)}
+  html[data-theme="light"] .card h3{color:#12161C}
+  html[data-theme="light"] .card p{color:#6B7480}
+  html[data-theme="light"] #pin{background:#F4F6FA;border-color:rgba(17,24,39,.1);color:#12161C}
+  html[data-theme="light"] #pin:focus{background:#fff;border-color:rgba(47,107,255,.55);color:#12161C}
+  html[data-theme="light"] #cfg,html[data-theme="light"] #cal{background:rgba(255,255,255,.96);color:#12161C;
+    border-color:rgba(17,24,39,.07);box-shadow:0 14px 40px rgba(24,39,75,.16)}
+  html[data-theme="light"] #cfg .sw{color:#12161C}
+  html[data-theme="light"] #cfg .tg{background:rgba(17,24,39,.14)}
+  html[data-theme="light"] #cfg .tg.on{background:var(--accent)}
+  html[data-theme="light"] #cfg .acts button,html[data-theme="light"] #cal button,
+  html[data-theme="light"] #cal input{background:rgba(17,24,39,.045);border-color:rgba(17,24,39,.07);color:#12161C}
+  html[data-theme="light"] #cal .line label{color:#6B7480}
+  html[data-theme="light"] #toast{background:#fff;color:#12161C;box-shadow:0 12px 32px rgba(24,39,75,.18)}
+  html[data-theme="light"] #gate{background:rgba(238,241,245,.72)}
+
+  /* 两套主题共用的精修（比 V553 更松、更轻） */
+  #bar .top{gap:10px}
+  #bar h1{font-size:17px;font-weight:660;letter-spacing:.015em}
+  #bar .mapName{font-size:11.5px}
+  #chips{margin-top:11px}
+  .chip{padding:6.5px 13px;font-size:12px}
+  #tools{gap:11px;top:calc(env(safe-area-inset-top,0px) + 122px)}
+  .tool{width:44px;height:44px;border-radius:15px}
+  #sheet{transform:translateY(calc(100% - 100px));border-radius:26px 26px 0 0}
+  #sheet .head{padding:14px 20px 8px}
+  #sheet .head h2{font-size:15px;font-weight:640;letter-spacing:.01em}
+  #rows{padding:6px 10px 18px}
+  .row{padding:11px 10px;border-radius:14px;gap:12px}
+  .row .nm{font-size:14px;font-weight:560;letter-spacing:.005em}
+  .row .meta{font-size:11px;gap:9px;margin-top:1px}
+  .row .kills{font-size:14px;font-weight:560}
+  .row .ix{font-size:12px}
+  .row .bar{width:44px;height:3.5px;border-radius:3px}
+
 </style>
 </head>
 <body>
@@ -203,6 +276,9 @@
 </div>
 
 <div id="tools">
+  <div class="tool" id="btnTheme" title="主题">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+  </div>
   <div class="tool" id="btnFollow" title="跟随">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
   </div>
@@ -861,6 +937,19 @@
   $('go').addEventListener('click', connect);
   pin.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !$('go').disabled) connect(); });
 
+  (function(){
+    var KEY = 'vp_theme';
+    var saved = localStorage.getItem(KEY) || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    var btn = document.getElementById('btnTheme');
+    btn.classList.toggle('on', saved === 'dark');
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(KEY, next);
+      btn.classList.toggle('on', next === 'dark');
+    });
+  })();
   paintShow();
   (function(){
     var cfg = document.getElementById('cfg');
