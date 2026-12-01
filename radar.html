@@ -109,6 +109,19 @@
     background:rgba(255,255,255,.05);color:var(--ink)}
   #cal .rng{margin-top:8px;font-size:11px;color:var(--ink-3);display:flex}
 
+  #cfg{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 172px);
+    z-index:55;width:196px;display:none;background:rgba(20,23,28,.96);border:1px solid var(--line);
+    border-radius:16px;padding:10px 12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  #cfg.on{display:block}
+  #cfg .sw{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:12.5px;color:var(--ink)}
+  #cfg .tg{position:relative;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.16);transition:.18s}
+  #cfg .tg::after{content:'';position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:.18s}
+  #cfg .tg.on{background:var(--accent)}
+  #cfg .tg.on::after{left:18px}
+  #cfg .acts{display:flex;margin-top:6px}
+  #cfg .acts button{flex:1;height:32px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink);font-size:12.5px}
   #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translate(-50%,-8px);
     z-index:70;padding:8px 14px;border-radius:10px;background:rgba(24,28,34,.95);border:1px solid var(--line);
     font-size:12.5px;color:var(--ink);opacity:0;pointer-events:none;transition:.2s}
@@ -147,6 +160,17 @@
   <div class="tool" id="btnZout" title="缩小">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14"/></svg>
   </div>
+  <div class="tool" id="btnCfg" title="显示">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.1" fill="var(--bg)"/><circle cx="15" cy="12" r="2.1" fill="var(--bg)"/><circle cx="9" cy="17" r="2.1" fill="var(--bg)"/></svg>
+  </div>
+</div>
+
+<div id="cfg">
+  <div class="sw"><span>显示名字</span><b class="tg" data-k="name"></b></div>
+  <div class="sw"><span>显示血量</span><b class="tg" data-k="hp"></b></div>
+  <div class="sw"><span>显示枪械</span><b class="tg" data-k="gun"></b></div>
+  <div class="sw"><span>显示子弹</span><b class="tg" data-k="ammo"></b></div>
+  <div class="acts"><button id="cfgHide">收起</button></div>
 </div>
 
 <div id="cal">
@@ -392,6 +416,22 @@
     drawOverlay();
   }
 
+  /* ---------- 枪械表（网页自己查，程序只发 ID） ---------- */
+  var GUNS = {"9808001":"P92手枪","9808002":"P92手枪","9808003":"P92手枪","9808008":"P1911手枪","9808009":"P1911手枪","9808010":"P1911手枪","9808015":"R1895手枪","9808016":"R1895手枪","9808017":"R1895手枪","9808022":"P18C手枪","9808023":"P18C手枪","9808024":"P18C手枪","9808029":"R45手枪","9808030":"R45手枪","9808031":"R45手枪","9808036":"短管霰弹枪","9808037":"短管霰弹枪","9808038":"短管霰弹枪","9808043":"蝎式手枪","9808044":"蝎式手枪","9808045":"蝎式手枪","9808046":"蝎式手枪","9808050":"沙漠之鹰手枪","9808051":"沙漠之鹰手枪","9808052":"沙漠之鹰手枪","9808053":"沙漠之鹰手枪","9808057":"TMP-9手枪","9808058":"TMP-9手枪","9808059":"TMP-9手枪","9808060":"空投信号枪","9808061":"TMP-9手枪","9809009":"爆炸猎弓","9809010":"爆炸猎弓","9810001":"S686霰弹枪","9810002":"S686霰弹枪","9810003":"S686霰弹枪","9810008":"S1897霰弹枪","9810009":"S1897霰弹枪","9810010":"S1897霰弹枪","9810015":"S12K霰弹枪","9810016":"S12K霰弹枪","9810017":"S12K霰弹枪","9810018":"S12K霰弹枪","9810022":"DBS霰弹枪","9810023":"DBS霰弹枪","9810024":"DBS霰弹枪","9810025":"DBS霰弹枪","9810029":"SPAS-12霰弹枪","9810030":"SPAS-12霰弹枪","9810031":"SPAS-12霰弹枪","9810032":"SPAS-12霰弹枪","9810036":"AA12-G霰弹枪","9810037":"AA12-G霰弹枪","9810038":"AA12-G霰弹枪","9810041":"AA12-G霰弹枪","9811001":"UZI冲锋枪","9811002":"UZI冲锋枪","9811003":"UZI冲锋枪","9811004":"UZI冲锋枪","9811008":"UMP45冲锋枪","9811009":"UMP45冲锋枪","9811010":"UMP45冲锋枪","9811011":"UMP45冲锋枪","9811015":"Vector冲锋枪","9811016":"Vector冲锋枪","9811017":"Vector冲锋枪","9811018":"Vector冲锋枪","9811019":"Vector冲锋枪","9811020":"Vector冲锋枪","9811021":"Vector冲锋枪","9811022":"汤姆逊冲锋枪","9811023":"汤姆逊冲锋枪","9811024":"汤姆逊冲锋枪","9811025":"汤姆逊冲锋枪","9811029":"野牛冲锋枪","9811030":"野牛冲锋枪","9811031":"野牛冲锋枪","9811036":"MP5K冲锋枪","9811037":"MP5K冲锋枪","9811038":"MP5K冲锋枪","9811039":"MP5K冲锋枪","9811040":"MP5K冲锋枪","9811041":"MP5K冲锋枪","9811042":"MP5K冲锋枪","9811043":"AKS-74U冲锋枪","9811044":"AKS-74U冲锋枪","9811045":"AKS-74U冲锋枪","9811046":"AKS-74U冲锋枪","9811047":"AKS-74U冲锋枪","9811048":"AKS-74U冲锋枪","9811049":"AKS-74U冲锋枪","9811050":"P90冲锋枪","9811051":"P90冲锋枪","9811052":"P90冲锋枪","9811053":"P90冲锋枪","9811054":"P90冲锋枪","9811055":"P90冲锋枪","9811056":"P90冲锋枪","9812002":"AKM突击步枪","9812003":"AKM突击步枪","9812004":"AKM突击步枪","9812005":"AKM突击步枪","9812006":"AKM突击步枪","9812007":"AKM突击步枪","9812008":"AKM突击步枪","9812009":"M16A4突击步枪","9812010":"M16A4突击步枪","9812011":"M16A4突击步枪","9812012":"M16A4突击步枪","9812015":"SCAR-L突击步枪","9812016":"SCAR-L突击步枪","9812017":"SCAR-L突击步枪","9812018":"SCAR-L突击步枪","9812019":"SCAR-L突击步枪","9812020":"SCAR-L突击步枪","9812021":"SCAR-L突击步枪","9812022":"M416突击步枪","9812023":"M416突击步枪","9812024":"M416突击步枪","9812025":"M416突击步枪","9812026":"M416突击步枪","9812027":"M416突击步枪","9812028":"M416突击步枪","9812029":"GROZA突击步枪","9812030":"GROZA突击步枪","9812031":"GROZA突击步枪","9812032":"GROZA突击步枪","9812033":"GROZA突击步枪","9812034":"GROZA突击步枪","9812036":"AUG突击步枪","9812037":"AUG突击步枪","9812038":"AUG突击步枪","9812039":"AUG突击步枪","9812040":"AUG突击步枪","9812041":"AUG突击步枪","9812043":"QBZ突击步枪","9812044":"QBZ突击步枪","9812045":"QBZ突击步枪","9812046":"QBZ突击步枪","9812047":"QBZ突击步枪","9812048":"QBZ突击步枪","9812049":"QBZ突击步枪","9812050":"M762突击步枪","9812051":"M762突击步枪","9812052":"M762突击步枪","9812053":"M762突击步枪","9812054":"M762突击步枪","9812055":"M762突击步枪","9812056":"M762突击步枪","9812057":"Mk47突击步枪","9812058":"Mk47突击步枪","9812059":"Mk47突击步枪","9812060":"Mk47突击步枪","9812064":"G36C突击步枪","9812065":"G36C突击步枪","9812066":"G36C突击步枪","9812067":"G36C突击步枪","9812068":"G36C突击步枪","9812069":"G36C突击步枪","9812070":"G36C突击步枪","9812071":"AC-VAL突击步枪","9812072":"AC-VAL突击步枪","9812073":"AC-VAL突击步枪","9812074":"AC-VAL突击步枪","9812078":"蜜獾突击步枪","9812079":"蜜獾突击步枪","9812080":"蜜獾突击步枪","9812081":"蜜獾突击步枪","9812082":"蜜獾突击步枪","9812083":"蜜獾突击步枪","9812084":"蜜獾突击步枪","9812085":"FAMAS突击步枪","9812086":"FAMAS突击步枪","9812087":"FAMAS突击步枪","9812088":"FAMAS突击步枪","9812089":"FAMAS突击步枪","9812090":"FAMAS突击步枪","9812091":"FAMAS突击步枪","9812092":"M416突击步枪","9813001":"M249轻机枪","9813002":"M249轻机枪","9813003":"M249轻机枪","9813004":"M249轻机枪","9813005":"M249轻机枪","9813006":"M249轻机枪","9813008":"DP-28轻机枪","9813009":"DP-28轻机枪","9813010":"DP-28轻机枪","9813022":"MG3轻机枪","9813023":"MG3轻机枪","9813024":"MG3轻机枪","9813025":"MG3轻机枪","9813026":"MG3轻机枪","9813027":"MG3轻机枪","9813029":"PKM轻机枪","9813030":"PKM轻机枪","9813031":"PKM轻机枪","9813032":"PKM轻机枪","9813033":"PKM轻机枪","9813034":"PKM轻机枪","9814001":"Kar98K狙击枪","9814002":"Kar98K狙击枪","9814003":"Kar98K狙击枪","9814008":"M24狙击枪","9814009":"M24狙击枪","9814010":"M24狙击枪","9814011":"M24狙击枪","9814012":"M24狙击枪","9814013":"M24狙击枪","9814014":"M24狙击枪","9814015":"AWM狙击枪","9814016":"AWM狙击枪","9814017":"AWM狙击枪","9814018":"AWM狙击枪","9814019":"AWM狙击枪","9814020":"AWM狙击枪","9814022":"莫辛纳甘狙击枪","9814023":"莫辛纳甘狙击枪","9814024":"莫辛纳甘狙击枪","9814029":"Win94狙击枪","9814030":"Win94狙击枪","9814031":"Win94狙击枪","9814036":"AMR狙击枪","9814037":"AMR狙击枪","9814038":"AMR狙击枪","9814039":"AMR狙击枪","9814040":"AMR狙击枪","9814041":"AMR狙击枪","9814043":"M200狙击枪","9814044":"M200狙击枪","9814045":"M200狙击枪","9814046":"M200狙击枪","9814047":"M200狙击枪","9814048":"M200狙击枪","9814049":"M200狙击枪","9814050":"SVD狙击枪","9814051":"SVD狙击枪","9814052":"SVD狙击枪","9814053":"SVD狙击枪","9815001":"SKS射手步枪","9815002":"SKS射手步枪","9815003":"SKS射手步枪","9815004":"SKS射手步枪","9815005":"SKS射手步枪","9815006":"SKS射手步枪","9815007":"SKS射手步枪","9815008":"VSS射手步枪","9815009":"VSS射手步枪","9815010":"VSS射手步枪","9815015":"Mini14射手步枪","9815016":"Mini14射手步枪","9815017":"Mini14射手步枪","9815018":"Mini14射手步枪","9815022":"Mk14射手步枪","9815023":"Mk14射手步枪","9815024":"Mk14射手步枪","9815025":"Mk14射手步枪","9815026":"Mk14射手步枪","9815027":"Mk14射手步枪","9815028":"Mk14射手步枪","9815029":"SLR射手步枪","9815030":"SLR射手步枪","9815031":"SLR射手步枪","9815032":"SLR射手步枪","9815033":"SLR射手步枪","9815034":"SLR射手步枪","9815035":"SLR射手步枪","9815036":"QBU射手步枪","9815037":"QBU射手步枪","9815038":"QBU射手步枪","9815039":"QBU射手步枪","9815043":"M417射手步枪","9815044":"M417射手步枪","9815045":"M417射手步枪","9815046":"M417射手步枪","9815047":"M417射手步枪","9815048":"M417射手步枪","9815049":"M417射手步枪","9815050":"MK20-H射手步枪","9815051":"MK20-H射手步枪","9815052":"MK20-H射手步枪","9815053":"MK20-H射手步枪","9815054":"MK20-H射手步枪","9815055":"MK20-H射手步枪","9815056":"MK20-H射手步枪","9815064":"MK12射手步枪","9815065":"MK12射手步枪","9815066":"MK12射手步枪","9815067":"MK12射手步枪","9815068":"MK12射手步枪","9815069":"MK12射手步枪","9815070":"MK12射手步枪","101008":"M762突击步枪","101001":"AKM突击步枪","101004":"M416突击步枪","101003":"SCAR-L突击步枪","101002":"M16A4突击步枪","101009":"Mk47突击步枪","101006":"AUG突击步枪","101005":"Groza突击步枪","101010":"G36C突击步枪","101007":"QBZ突击步枪","101011":"AC-VAL突击步枪","101012":"蜜獾突击步枪","103009":"SLR射手步枪","103005":"VSS射手步枪","103006":"Mini14射手步枪","103010":"QBU射手步枪","103004":"SKS射手步枪","103007":"MK14射手步枪","103014":"MK20-H射手步枪","103013":"M417射手步枪","103012":"AMR狙击枪","103003":"AWM狙击枪","103002":"M24狙击枪","103011":"莫甘娜辛狙击枪","103001":"Kar98K狙击枪","103008":"Win94狙击枪","105001":"M249轻机枪","105002":"DP-28轻机枪","105010":"MG3轻机枪","107007":"爆炸猎弓","102001":"UZI冲锋枪","102003":"Vector冲锋枪","100103":"PP-19冲锋枪","102007":"MP5K冲锋枪","102002":"UMP-45冲锋枪","102004":"汤姆逊冲锋枪","102105":"P90冲锋枪","102005":"野牛冲锋枪","104001":"S686霰弹枪","104002":"S1897霰弹枪","104003":"S12K霰弹枪","104004":"DBS霰弹枪","104100":"SPAS-12霰弹枪"};
+  function gunName(id){
+    if (id == null) return '';
+    var n = GUNS[id];
+    if (!n) { n = GUNS[String(id)]; }
+    return n || '';
+  }
+  var SHOW = { name: 1, hp: 1, gun: 1, ammo: 1 };
+  try { var sv = JSON.parse(localStorage.getItem('vp_show') || '{}'); for (var k in SHOW) if (sv[k] != null) SHOW[k] = sv[k] ? 1 : 0; } catch(e){}
+  function paintShow(){
+    [].forEach.call(document.querySelectorAll('#cfg .tg'), function(b){
+      b.classList.toggle('on', SHOW[b.getAttribute('data-k')] ? true : false);
+    });
+  }
+
   /* ---------- 覆盖层（对齐大地图雷达：队伍色圆 + 白圈 + 距离 + 朝向锥） ---------- */
   var palette = ['#FF7AB2','#62B2FF','#7EE296','#FFC254','#C698FF','#5CE2D6','#FF967E','#A8CCFF'];
   function teamColor(team){
@@ -460,6 +500,41 @@
         ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillText(dist, x + 1, y + 3);
         ctx.fillStyle = '#fff'; ctx.fillText(dist, x, y + 2);
       }
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function rrect(x0, y0, x1, y1, r){
+    ctx.beginPath();
+    ctx.moveTo(x0 + r, y0); ctx.lineTo(x1 - r, y0); ctx.arcTo(x1, y0, x1, y0 + r, r);
+    ctx.lineTo(x1, y1 - r); ctx.arcTo(x1, y1, x1 - r, y1, r);
+    ctx.lineTo(x0 + r, y1); ctx.arcTo(x0, y1, x0, y1 - r, r);
+    ctx.lineTo(x0, y0 + r); ctx.arcTo(x0, y0, x0 + r, y0, r);
+    ctx.closePath();
+  }
+  function drawTag(p, x, y, r){
+    var lines = [];
+    if (SHOW.name && p.name) lines.push({ t: p.name, c: '#FFFFFF', f: '600 11px -apple-system,PingFang SC,sans-serif' });
+    if (SHOW.hp) lines.push({ t: '血量：' + Math.max(0, Math.round(p.hp == null ? 100 : p.hp)), c: (p.hp != null && p.hp < 35) ? '#FF8080' : '#E7EEF9', f: '500 10.5px -apple-system,PingFang SC,sans-serif' });
+    var gn = gunName(p.wid);
+    if (SHOW.gun && gn) lines.push({ t: gn, c: '#DCE6F6', f: '500 10.5px -apple-system,PingFang SC,sans-serif' });
+    if (SHOW.ammo && p.max) lines.push({ t: p.cur + '/' + p.max, c: '#BFCBE0', f: '600 10.5px ui-monospace,Menlo,monospace' });
+    if (!lines.length) return;
+    var y0 = y + r + 14, lh = 12.6, maxW = 128;
+    ctx.textAlign = 'center';
+    var maxTextW = 0;
+    for (var j = 0; j < lines.length; j++) { ctx.font = lines[j].f; maxTextW = Math.max(maxTextW, ctx.measureText(lines[j].t).width); }
+    var bx = maxTextW / 2 + 5;
+    rrect(x - bx, y0 - 10.5, x + bx, y0 + (lines.length - 1) * lh + 4.5, 5);
+    ctx.fillStyle = 'rgba(8,10,14,.46)'; ctx.fill();
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      ctx.font = L.f;
+      var w = ctx.measureText(L.t).width;
+      if (w > maxW) { var cut = L.t; while (cut.length > 1 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1); L.t = cut + '…'; }
+      var cy = y0 + i * lh;
+      ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillText(L.t, x + 1, cy + 1);
+      ctx.fillStyle = L.c; ctx.fillText(L.t, x, cy);
     }
     ctx.textAlign = 'left';
   }
@@ -539,6 +614,7 @@
       ctx.fillStyle = 'rgba(16,18,24,.75)'; ctx.fillText(dstr, sx + 1, sy + fs * 0.36 + 1);
       ctx.fillStyle = '#FCFCFE'; ctx.fillText(dstr, sx, sy + fs * 0.36);
       ctx.textAlign = 'left';
+      drawTag(p, sx, sy, r);
       ctx.globalAlpha = 1;
     });
 
@@ -597,6 +673,8 @@
         p = playerMap[key] = { key: key, name: a[0] || '', uid: String(a[1] || ''),
                                team: a[2], kills: a[3] || 0, bot: !!a[4], alive: a[5] !== 0,
                                deg: a[8] >= 0 ? a[8] : null, dist: dist, chute: !!a[10],
+                               hp: a.length > 9 ? a[9] : 100, wid: a.length > 11 ? a[11] : 0,
+                               cur: a.length > 12 ? a[12] : 0, max: a.length > 13 ? a[13] : 0,
                                tu: mp.x, tv: mp.y, to: { x: mp.x, y: mp.y },
                                from: { x: mp.x, y: mp.y }, t0: t, dur: gap,
                                born: t, lastSeen: t };
@@ -604,6 +682,10 @@
       } else {
         p.name = a[0] || ''; p.kills = a[3] || 0; p.bot = !!a[4]; p.alive = a[5] !== 0;
         p.chute = !!a[10]; p.dist = dist;
+        if (a.length > 9) p.hp = a[9];
+        if (a.length > 11) p.wid = a[11];
+        if (a.length > 12) p.cur = a[12];
+        if (a.length > 13) p.max = a[13];
         p.deg = angLerp(p.deg, a[8] >= 0 ? a[8] : null);
         step(p, mp.x, mp.y, a[8], gap);
       }
@@ -657,6 +739,24 @@
   });
   $('go').addEventListener('click', connect);
   pin.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !$('go').disabled) connect(); });
+
+  paintShow();
+  (function(){
+    var cfg = document.getElementById('cfg');
+    document.getElementById('btnCfg').addEventListener('click', function(){
+      cfg.classList.toggle('on');
+      if (cfg.classList.contains('on')) document.getElementById('cal').classList.remove('on');
+    });
+    document.getElementById('cfgHide').addEventListener('click', function(){ cfg.classList.remove('on'); });
+    [].forEach.call(cfg.querySelectorAll('.tg'), function(b){
+      b.addEventListener('click', function(){
+        var k = b.getAttribute('data-k');
+        SHOW[k] = SHOW[k] ? 0 : 1;
+        b.classList.toggle('on', !!SHOW[k]);
+        localStorage.setItem('vp_show', JSON.stringify(SHOW));
+      });
+    });
+  })();
 
   function connect(){
     var c = pin.value.replace(/[^0-9]/g,'');
