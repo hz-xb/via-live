@@ -711,7 +711,7 @@
     view.y = r.y + r.h/2 - v * view.s;
   }
   function minScale(){ if (!curMap) return 0.02; var r = rect(); return Math.min(r.w / curMap.width, r.h / curMap.height) * 0.94; }
-  function maxScale(){ return curMap ? Math.max(minScale() * 1.2, 4.2) : 2; }
+  function maxScale(){ return curMap ? Math.max(minScale() * 1.2, 8.0) : 2; }
 
   /* ---------- 瓦片 ---------- */
   function tileZoom(){
