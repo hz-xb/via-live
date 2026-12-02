@@ -715,9 +715,19 @@
   addEventListener('resize', function(){ resize(); sizeGrid(); fitView(); draw(); });
 
   /* ---------- 地图 ---------- */
-  fetch('maps/catalog.json').then(function(r){ return r.json(); }).then(function(d){
+  var BASE = (function(){
+    var q = new URLSearchParams(location.search).get('base');
+    if (!q) return '';
+    return q.replace(/\/$/, '') + '/';
+  })();
+  fetch(BASE + 'maps/catalog.json').then(function(r){ return r.json(); }).then(function(d){
     catalog = (d && d.maps) ? d : null;
     if (!catalog) throw 0;
+    if (BASE) catalog.maps.forEach(function(m){
+      ['tileUrlTemplate','previewUrl','thumbUrl'].forEach(function(k){
+        if (m[k] && !/^https?:/.test(m[k])) m[k] = BASE + m[k].replace(/^\.\//,'');
+      });
+    });
     buildChips();
     var saved = sessionStorage.getItem('vp_map') || '';
     chooseMap(saved, true);
@@ -1528,6 +1538,15 @@
   initViewUI();
   if (window.quietReset) quietReset();
   applyMini(); addEventListener('resize', applyMini);
+  (function(){
+    var q = new URLSearchParams(location.search);
+    var th = q.get('theme'); if (th === 'dark' || th === 'light') { document.documentElement.setAttribute('data-theme', th); try { localStorage.setItem('vp_theme', th); } catch(e){} }
+    var pv = (q.get('pin') || q.get('pwd') || '').replace(/[^0-9]/g, '').slice(0, 6);
+    if (pv.length >= 4) {
+      pin.value = pv; $('go').disabled = pv.length < 4;
+      if (q.get('auto') !== '0') setTimeout(function(){ connect(); }, 260);
+    }
+  })();
   ['pointerdown','touchstart','wheel'].forEach(function(ev){ addEventListener(ev, quietReset, {passive:true}); });
   quietReset();
   addEventListener('orientationchange', function(){ setTimeout(applyMini, 120); });
